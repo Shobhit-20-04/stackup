@@ -1,40 +1,80 @@
 name: Keep Supabase Active
 
-# Automatically ping Supabase every 3 days to prevent free-tier 7-day inactivity pausing
+# Ping Supabase daily across Auth + PostgREST + App Health to prevent free-tier 7-day inactivity pausing
 on:
   schedule:
-    # Runs at 06:00 UTC every 3 days (e.g. 1st, 4th, 7th... of the month)
-    - cron: '0 6 */3 * *'
+    # Run once every day at 06:00 UTC (resilient against GitHub Actions cron jitter/skips)
+    - cron: '0 6 * * *'
   workflow_dispatch: # Allows manual trigger from GitHub Actions tab
 
 jobs:
   ping-supabase:
-    name: Ping Supabase REST API
+    name: Keep Supabase Alive (Auth + DB)
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
     steps:
-      - name: Ping Supabase Database Gateway
+      - name: Ping Supabase Auth, PostgREST & App Health
         env:
           SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL || 'https://iczaspwhfcgicytazppk.supabase.co' }}
           SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY || 'sb_publishable_dcoAfFIDYyd1L2gcUyofTQ_OX7xMiRT' }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY || '' }}
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN || '' }}
+          APP_HEALTH_URL: ${{ secrets.NEXT_PUBLIC_APP_URL || 'https://stackup-zeta.vercel.app' }}/api/health
         run: |
-          echo "Pinging Supabase REST endpoint to keep project active..."
-          
-          # Query PostgREST endpoint with apikey header to register active database query
-          HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 \
-            -X GET "${SUPABASE_URL}/rest/v1/profiles?select=count" \
-            -H "apikey: ${SUPABASE_ANON_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+          set -euo pipefail
 
-          echo "Response code: $HTTP_CODE"
+          PROJECT_REF=$(echo "$SUPABASE_URL" | sed -E 's|https?://([^.]+)\..*|\1|')
+          echo "Checking Supabase project: $PROJECT_REF"
 
-          # 200 OK means PostgREST responded and queried schema cache in PostgreSQL
-          if [ "$HTTP_CODE" -eq 200 ]; then
-            echo "✅ Success: Supabase responded with HTTP 200. Inactivity timer reset."
-          elif [ "$HTTP_CODE" -eq 000 ]; then
-            echo "⚠️ Warning: Could not resolve or connect to Supabase host. (Ensure project is unpaused in Supabase dashboard)."
-            exit 1
-          else
-            echo "ℹ️ Response code $HTTP_CODE received from Supabase gateway."
+          # Use service role JWT if configured; otherwise use apikey only (sb_publishable_ keys are not JWTs)
+          AUTH_ARGS=(-H "apikey: ${SUPABASE_ANON_KEY}")
+          if [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            AUTH_ARGS=(-H "apikey: ${SUPABASE_SERVICE_ROLE_KEY}" -H "Authorization: Bearer ${SUPABASE_SERVICE_ROLE_KEY}")
+          elif [[ "$SUPABASE_ANON_KEY" == eyJ* ]]; then
+            AUTH_ARGS=(-H "apikey: ${SUPABASE_ANON_KEY}" -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
           fi
+
+          # 1. Ping GoTrue Auth health endpoint
+          AUTH_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 \
+            -X GET "${SUPABASE_URL}/auth/v1/health" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" || echo "000")
+          echo "Auth (/auth/v1/health) HTTP: $AUTH_CODE"
+
+          # 2. Ping PostgREST database query
+          REST_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 \
+            -X GET "${SUPABASE_URL}/rest/v1/profiles?select=id&limit=1" \
+            "${AUTH_ARGS[@]}" || echo "000")
+          echo "PostgREST (/rest/v1/profiles) HTTP: $REST_CODE"
+
+          # 3. Ping Vercel app health endpoint (optional observability)
+          APP_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 \
+            -X GET "${APP_HEALTH_URL}" || echo "000")
+          echo "App (/api/health) HTTP: $APP_CODE"
+
+          # If project is paused (DNS NXDOMAIN -> 000, or HTTP 540), attempt auto-restore if SUPABASE_ACCESS_TOKEN is set
+          if [ "$REST_CODE" = "000" ] || [ "$REST_CODE" = "540" ] || [ "$AUTH_CODE" = "000" ] || [ "$AUTH_CODE" = "540" ]; then
+            echo "⚠️ Supabase project appears PAUSED or unreachable (Auth=$AUTH_CODE, REST=$REST_CODE)."
+            if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+              echo "Attempting automatic restore via Supabase Management API..."
+              RESTORE_CODE=$(curl -s -o /dev/null -w "%{http_code}" --max-time 20 \
+                -X POST "https://api.supabase.com/v1/projects/${PROJECT_REF}/restore" \
+                -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" || echo "000")
+              echo "Management API restore response: HTTP $RESTORE_CODE"
+              if [ "$RESTORE_CODE" = "200" ] || [ "$RESTORE_CODE" = "201" ] || [ "$RESTORE_CODE" = "202" ]; then
+                echo "✅ Restore triggered successfully. Project will be back online shortly."
+                exit 0
+              fi
+            else
+              echo "💡 Tip: Unpause in Supabase Dashboard (https://supabase.com/dashboard/project/${PROJECT_REF}) and optionally add SUPABASE_ACCESS_TOKEN to GitHub Secrets for auto-restore."
+            fi
+            exit 1
+          fi
+
+          # Fail loudly on unexpected 4xx/5xx so GitHub notifies instead of silently passing
+          if [ "$REST_CODE" -lt 200 ] || [ "$REST_CODE" -ge 300 ]; then
+            echo "❌ Unexpected PostgREST status code: $REST_CODE"
+            exit 1
+          fi
+
+          echo "✅ Success: Supabase Auth ($AUTH_CODE) and PostgREST ($REST_CODE) are active."
