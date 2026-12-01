@@ -403,7 +403,7 @@ export default function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50">
       {/* Floating Toggle Button */}
       {!isOpen && (
         <button
@@ -419,7 +419,11 @@ export default function ChatWidget() {
 
       {/* Floating Chat Modal */}
       {isOpen && (
-        <div className="w-[360px] sm:w-[440px] h-[550px] max-h-[85vh] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl flex flex-col overflow-hidden modal-enter">
+        <div
+          role="dialog"
+          aria-label="StackUp Assistant"
+          className="w-[calc(100vw-2rem)] sm:w-[440px] h-[550px] max-h-[85vh] bg-[var(--surface-card)] border border-[var(--border-subtle)] rounded-xl shadow-2xl flex flex-col overflow-hidden modal-enter"
+        >
           {/* Header */}
           <div className="bg-[var(--surface-card)] px-4 py-3 border-b border-[var(--border-subtle)] text-[var(--foreground)] flex items-center justify-between">
             <div className="flex items-center space-x-2.5">
@@ -444,7 +448,7 @@ export default function ChatWidget() {
             <div className="flex items-center space-x-1">
               <button
                 onClick={handleClearChat}
-                className="p-1 rounded-md text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-colors cursor-pointer"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-colors cursor-pointer"
                 title="Clear conversation"
                 aria-label="Clear chat"
               >
@@ -452,7 +456,7 @@ export default function ChatWidget() {
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-md text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-colors cursor-pointer"
+                className="min-w-[28px] min-h-[28px] flex items-center justify-center rounded-md text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-colors cursor-pointer"
                 aria-label="Close chat"
               >
                 <X className="w-4 h-4" />

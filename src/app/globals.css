@@ -123,7 +123,7 @@ html.dark:not([data-theme="lavender"]):not([data-theme="obsidian"]),
   --color-secondary-accent: #D6EEE6;
   --color-success-accent: #103F45;
   --color-border: #233B40;
-  --color-focus: #4F46E5;
+  --color-focus: #818CF8;
 
   color-scheme: dark;
 }
@@ -133,8 +133,8 @@ html[data-theme="lavender"],
 html.light {
   --background: #F5F2EB;
   --foreground: #242C2A;
-  --foreground-muted: #6B736F;
-  --foreground-subtle: #5A625E;
+  --foreground-muted: #555D59;
+  --foreground-subtle: #4A524E;
   --surface-card: #FFFFFF;
   --surface-card-elevated: #FAF8F5;
   --surface-sunken: #EAE5DC;
@@ -149,13 +149,13 @@ html.light {
   --brand-emerald: #103F45;
   --brand-rose: #dc2626;
   --brand-violet: #4F46E5;
-  --text-muted: #6B736F;
+  --text-muted: #555D59;
 
   --color-page-background: #F5F2EB;
   --color-surface: #FFFFFF;
   --color-surface-elevated: #FAF8F5;
   --color-text-primary: #242C2A;
-  --color-text-secondary: #6B736F;
+  --color-text-secondary: #555D59;
   --color-primary: #103F45;
   --color-primary-hover: #0B2F34;
   --color-action: #4F46E5;
@@ -202,7 +202,7 @@ html[data-theme="obsidian"] {
   --color-secondary-accent: #E9DEFA;
   --color-success-accent: #044E62;
   --color-border: #4A3932;
-  --color-focus: #0D08CB;
+  --color-focus: #818CF8;
 
   color-scheme: dark;
 }
@@ -275,17 +275,7 @@ html[data-theme="obsidian"] {
   --color-zinc-850: var(--surface-card-elevated);
 }
 
-/* Automatic remap for legacy dark hex tokens across codebase, preserving intentional dark code terminals and IDEs */
-.bg-\[\#09090b\]:not(.code-terminal-dark):not(.code-terminal-dark *),
-.dark .dark\:bg-\[\#09090b\] {
-  background-color: var(--background) !important;
-}
-
-.bg-\[\#121215\]:not(.code-terminal-dark):not(.code-terminal-dark *),
-.dark .dark\:bg-\[\#121215\] {
-  background-color: var(--surface-card) !important;
-}
-
+/* Automatic remap for legacy zinc border tokens outside dark code terminals */
 .border-zinc-800:not(.code-terminal-dark):not(.code-terminal-dark *),
 .dark .dark\:border-zinc-800 {
   border-color: var(--border-subtle) !important;

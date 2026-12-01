@@ -117,7 +117,7 @@ export default function Footer() {
             <span>&copy; {new Date().getFullYear()} StackUp.</span>
             <span className="text-[var(--border-subtle)]">|</span>
             <div className="flex items-center space-x-2">
-              <span className="text-[11px] text-slate-400 dark:text-[#8E9FC8]">Theme:</span>
+              <span className="text-[11px] text-[var(--foreground-muted)]">Theme:</span>
               <ThemeToggle variant="button" showLabel />
             </div>
           </div>

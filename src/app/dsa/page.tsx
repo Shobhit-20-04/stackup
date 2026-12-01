@@ -395,8 +395,8 @@ function DsaHubContent() {
                   <Flame className="w-3.5 h-3.5 mr-1 fill-amber-500 text-amber-500 animate-pulse" />
                   Problem of the Day
                 </span>
-                <span className="text-xs text-[var(--foreground-muted)] font-mono">
-                  {new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
+                <span suppressHydrationWarning className="text-xs text-[var(--foreground-muted)] font-mono">
+                  {new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })}
                 </span>
                 {potdStreak > 0 ? (
                   <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-bold bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30">
