@@ -137,45 +137,49 @@ export default function Navbar() {
     router.refresh();
   };
 
-  const primaryLinks = [
-    { name: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
-    { name: 'Learn', href: '/learn', icon: Compass },
-    { name: 'Core CS', href: '/core-cs', icon: Cpu },
-    { name: 'Practice', href: '/dsa', icon: Code2 },
-    { name: 'POTD', href: '/practice/potd', icon: Flame, isBadge: true },
+  const exploreLinks = [
+    { name: 'Core CS Subjects', href: '/core-cs', icon: Cpu, subtitle: '18 subjects · 209 topics & quizzes' },
+    { name: 'Aptitude Hub', href: '/aptitude', icon: Target, subtitle: 'Quantitative, logical & verbal drills' },
+    { name: 'Technical Glossary', href: '/glossary', icon: BookA, subtitle: '31 plain-English engineering terms' },
   ];
 
-  const moreLinks = [
-    { name: 'Aptitude Hub', href: '/aptitude', icon: Target, subtitle: 'Quantitative, logical & verbal practice' },
-    { name: 'Projects', href: '/projects', icon: FolderGit2, subtitle: 'Production portfolio blueprints' },
-    { name: 'ATS Resume', href: '/resume-checker', icon: FileCheck2, subtitle: 'Resume scoring & Google XYZ formula' },
-    { name: 'Glossary', href: '/glossary', icon: BookA, subtitle: 'Plain-English technical terms' },
+  const practiceLinks = [
+    { name: 'DSA Practice Hub', href: '/dsa', icon: Code2, subtitle: '150 curated problems & Striver Sheet' },
+    { name: 'Problem of the Day', href: '/practice/potd', icon: Flame, subtitle: 'Daily IST challenge & Socratic hints', isBadge: true },
   ];
 
-  const [moreMenuOpen, setMoreMenuOpen] = useState(false);
-  const moreMenuRef = useRef<HTMLDivElement>(null);
+  const careerLinks = [
+    { name: 'ATS Resume Checker', href: '/resume-checker', icon: FileCheck2, subtitle: '7-dimension scoring & XYZ rewrites' },
+    { name: 'Student Workspace', href: '/dashboard', icon: LayoutDashboard, subtitle: 'Daily sprints & weak topic review' },
+    { name: 'Profile & Intelligence', href: '/profile', icon: UserIcon, subtitle: 'SM-2 spaced repetition & analytics' },
+  ];
 
-  // Close more menu on click outside
+  const [openDropdown, setOpenDropdown] = useState<'explore' | 'practice' | 'career' | null>(null);
+  const navDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on click outside
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
-      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
-        setMoreMenuOpen(false);
+      if (navDropdownRef.current && !navDropdownRef.current.contains(e.target as Node)) {
+        setOpenDropdown(null);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Close more menu on Escape
+  // Close dropdown on Escape
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMoreMenuOpen(false);
+      if (e.key === 'Escape') setOpenDropdown(null);
     };
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
 
-  const isMoreActive = moreLinks.some((item) => pathname.startsWith(item.href));
+  const isExploreActive = exploreLinks.some((item) => pathname.startsWith(item.href));
+  const isPracticeActive = practiceLinks.some((item) => pathname.startsWith(item.href)) || pathname.startsWith('/striver');
+  const isCareerActive = careerLinks.some((item) => pathname.startsWith(item.href));
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/90 backdrop-blur-md transition-colors">
@@ -200,80 +204,171 @@ export default function Navbar() {
             </div>
           </Link>
 
-          {/* Desktop Streamlined Primary Nav */}
-          <nav className="hidden lg:flex items-center space-x-1" aria-label="Main Navigation">
-            {primaryLinks.map((item) => {
-              const Icon = item.icon;
-              const isActive = pathname.startsWith(item.href);
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
-                    isActive
-                      ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
-                      : 'text-[var(--foreground-muted)] hover:text-slate-900 dark:hover:text-[#E8EEFF] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
-                  }`}
-                >
-                  <Icon className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                    item.isBadge
-                      ? 'text-amber-500 fill-amber-500/20'
-                      : isActive
-                      ? 'text-[var(--brand-primary)] scale-105'
-                      : 'text-slate-400 dark:text-slate-500'
-                  }`} />
-                  <span>{item.name}</span>
-                  {item.isBadge && (
-                    <span className="text-[9px] font-bold px-1 py-0.2 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 uppercase">
-                      Daily
-                    </span>
-                  )}
-                  {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute -bottom-1 left-2.5 right-2.5 h-[2px] bg-[var(--brand-primary)] rounded-full transition-all duration-200 ease-out"
-                    />
-                  )}
-                </Link>
-              );
-            })}
+          {/* Desktop Task-Based Navigation */}
+          <nav ref={navDropdownRef} className="hidden lg:flex items-center space-x-1" aria-label="Main Navigation">
+            <Link
+              href="/"
+              onClick={() => setOpenDropdown(null)}
+              className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
+                pathname === '/'
+                  ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                  : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+              }`}
+            >
+              <span>Home</span>
+            </Link>
 
-            {/* More Menu Dropdown */}
-            <div className="relative" ref={moreMenuRef}>
+            <Link
+              href="/learn"
+              onClick={() => setOpenDropdown(null)}
+              className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
+                pathname.startsWith('/learn')
+                  ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                  : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+              }`}
+            >
+              <Compass className={`w-3.5 h-3.5 ${pathname.startsWith('/learn') ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
+              <span>Start Learning</span>
+            </Link>
+
+            {/* Explore Topics Dropdown */}
+            <div className="relative">
               <button
                 type="button"
-                onClick={() => setMoreMenuOpen((prev) => !prev)}
+                onClick={() => setOpenDropdown(openDropdown === 'explore' ? null : 'explore')}
                 className={`relative flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none cursor-pointer ${
-                  isMoreActive || moreMenuOpen
+                  isExploreActive || openDropdown === 'explore'
                     ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
-                    : 'text-[var(--foreground-muted)] hover:text-slate-900 dark:hover:text-[#E8EEFF] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+                    : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
                 }`}
-                aria-expanded={moreMenuOpen}
+                aria-expanded={openDropdown === 'explore'}
                 aria-haspopup="true"
               >
-                <span>More</span>
-                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${moreMenuOpen ? 'rotate-180' : ''}`} />
-                {isMoreActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1 left-2.5 right-2.5 h-[2px] bg-[var(--brand-primary)] rounded-full transition-all duration-200 ease-out"
-                  />
-                )}
+                <span>Explore Topics</span>
+                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${openDropdown === 'explore' ? 'rotate-180' : ''}`} />
               </button>
 
-              {moreMenuOpen && (
-                <div className="absolute right-0 mt-2 w-64 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50 animate-in fade-in zoom-in-95 duration-150">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--foreground-muted)] px-2.5 py-1">
-                    Engineering Ecosystem
-                  </div>
-                  {moreLinks.map((item) => {
+              {openDropdown === 'explore' && (
+                <div className="absolute left-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
+                  {exploreLinks.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname.startsWith(item.href);
                     return (
                       <Link
                         key={item.name}
                         href={item.href}
-                        onClick={() => setMoreMenuOpen(false)}
+                        onClick={() => setOpenDropdown(null)}
+                        className={`flex items-start space-x-2.5 p-2 rounded-lg text-xs transition-colors ${
+                          isActive
+                            ? 'bg-[var(--surface-sunken)] text-[var(--foreground)] font-bold'
+                            : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/70'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" />
+                        <div>
+                          <div className="font-semibold text-[var(--foreground)]">{item.name}</div>
+                          <div className="text-[11px] text-[var(--foreground-muted)] font-normal">{item.subtitle}</div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Practice Dropdown (DSA + POTD) */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setOpenDropdown(openDropdown === 'practice' ? null : 'practice')}
+                className={`relative flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none cursor-pointer ${
+                  isPracticeActive || openDropdown === 'practice'
+                    ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                    : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+                }`}
+                aria-expanded={openDropdown === 'practice'}
+                aria-haspopup="true"
+              >
+                <Code2 className={`w-3.5 h-3.5 ${isPracticeActive ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
+                <span>Practice</span>
+                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${openDropdown === 'practice' ? 'rotate-180' : ''}`} />
+              </button>
+
+              {openDropdown === 'practice' && (
+                <div className="absolute left-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
+                  {practiceLinks.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setOpenDropdown(null)}
+                        className={`flex items-start space-x-2.5 p-2 rounded-lg text-xs transition-colors ${
+                          isActive
+                            ? 'bg-[var(--surface-sunken)] text-[var(--foreground)] font-bold'
+                            : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/70'
+                        }`}
+                      >
+                        <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${item.isBadge ? 'text-amber-500' : 'text-[var(--brand-primary)]'}`} />
+                        <div className="flex-1">
+                          <div className="font-semibold text-[var(--foreground)] flex items-center justify-between">
+                            <span>{item.name}</span>
+                            {item.isBadge && (
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 uppercase">
+                                Daily
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[11px] text-[var(--foreground-muted)] font-normal">{item.subtitle}</div>
+                        </div>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <Link
+              href="/projects"
+              onClick={() => setOpenDropdown(null)}
+              className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
+                pathname.startsWith('/projects')
+                  ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                  : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+              }`}
+            >
+              <FolderGit2 className={`w-3.5 h-3.5 ${pathname.startsWith('/projects') ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
+              <span>Projects</span>
+            </Link>
+
+            {/* Career & Workspace Dropdown */}
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setOpenDropdown(openDropdown === 'career' ? null : 'career')}
+                className={`relative flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none cursor-pointer ${
+                  isCareerActive || openDropdown === 'career'
+                    ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                    : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+                }`}
+                aria-expanded={openDropdown === 'career'}
+                aria-haspopup="true"
+              >
+                <span>Career</span>
+                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${openDropdown === 'career' ? 'rotate-180' : ''}`} />
+              </button>
+
+              {openDropdown === 'career' && (
+                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
+                  {careerLinks.map((item) => {
+                    const Icon = item.icon;
+                    const isActive = pathname.startsWith(item.href);
+                    return (
+                      <Link
+                        key={item.name}
+                        href={item.href}
+                        onClick={() => setOpenDropdown(null)}
                         className={`flex items-start space-x-2.5 p-2 rounded-lg text-xs transition-colors ${
                           isActive
                             ? 'bg-[var(--surface-sunken)] text-[var(--foreground)] font-bold'

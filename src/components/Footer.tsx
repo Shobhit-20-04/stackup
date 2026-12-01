@@ -67,21 +67,26 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3: Career Tools */}
+          {/* Col 3: Projects & Career */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
-              Career Tools
+              Projects &amp; Career
             </div>
             <ul className="space-y-2 text-xs text-[var(--foreground-muted)]">
+              <li>
+                <Link href="/projects" className="hover:text-[var(--brand-primary)] transition-colors">
+                  Practical Engineering Projects
+                </Link>
+              </li>
+              <li>
+                <Link href="/glossary" className="hover:text-[var(--brand-primary)] transition-colors">
+                  Technical Glossary
+                </Link>
+              </li>
               <li>
                 <Link href="/resume-checker" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
                   <FileCheck2 className="w-3.5 h-3.5 text-rose-500" />
                   <span>ATS Resume Evaluator</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/profile" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Candidate Analytics &amp; Scorecards
                 </Link>
               </li>
               <li>

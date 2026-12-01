@@ -22,6 +22,9 @@ import { getReadTopicIds, getLocalQuizAttempts } from '@/lib/services/progress';
 
 type ExperienceLevel = 'zero' | 'basics' | 'cs_student' | 'placement';
 type LearningGoal = 'literacy' | 'web' | 'dsa' | 'career';
+type PreferredLanguage = 'python' | 'javascript' | 'cpp' | 'java';
+type StudyTime = '15m' | '30m' | '60m' | '90m+';
+type StudyPace = 'gentle' | 'steady' | 'intensive';
 
 interface StageDefinition {
   stageNumber: number;
@@ -48,6 +51,33 @@ export default function LearnRoadmapPage() {
   const [assessmentOpen, setAssessmentOpen] = useState(false);
   const [experienceLevel, setExperienceLevel] = useState<ExperienceLevel>('zero');
   const [goal, setGoal] = useState<LearningGoal>('literacy');
+  const [preferredLanguage, setPreferredLanguage] = useState<PreferredLanguage>(() => {
+    if (typeof window === 'undefined') return 'python';
+    try {
+      const saved = localStorage.getItem('stackup_learning_preferences');
+      return saved ? (JSON.parse(saved).preferredLanguage as PreferredLanguage) || 'python' : 'python';
+    } catch {
+      return 'python';
+    }
+  });
+  const [studyTime, setStudyTime] = useState<StudyTime>(() => {
+    if (typeof window === 'undefined') return '30m';
+    try {
+      const saved = localStorage.getItem('stackup_learning_preferences');
+      return saved ? (JSON.parse(saved).studyTime as StudyTime) || '30m' : '30m';
+    } catch {
+      return '30m';
+    }
+  });
+  const [pace, setPace] = useState<StudyPace>(() => {
+    if (typeof window === 'undefined') return 'steady';
+    try {
+      const saved = localStorage.getItem('stackup_learning_preferences');
+      return saved ? (JSON.parse(saved).pace as StudyPace) || 'steady' : 'steady';
+    } catch {
+      return 'steady';
+    }
+  });
   const [recommendedStage, setRecommendedStage] = useState<number>(() => {
     if (typeof window === 'undefined') return 1;
     try {
@@ -113,6 +143,10 @@ export default function LearnRoadmapPage() {
     setAssessmentOpen(false);
     try {
       localStorage.setItem('stackup_recommended_stage', stage.toString());
+      localStorage.setItem(
+        'stackup_learning_preferences',
+        JSON.stringify({ experienceLevel, goal, preferredLanguage, studyTime, pace })
+      );
     } catch {
       // ignore
     }
@@ -413,7 +447,7 @@ export default function LearnRoadmapPage() {
               className="px-4 py-2.5 rounded-xl font-bold text-xs text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
             >
               <BookOpen className="w-4 h-4 text-[var(--brand-primary)]" />
-              <span>Technical Glossary (50+ Terms)</span>
+              <span>Technical Glossary (31 Terms)</span>
             </Link>
 
             <Link
@@ -447,12 +481,21 @@ export default function LearnRoadmapPage() {
         {/* Personalized Recommendation Banner (if assessment taken) */}
         {hasCompletedAssessment && (
           <div className="p-5 sm:p-6 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-xs text-indigo-950 dark:text-indigo-200 space-y-2">
-            <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm">
-              <Award className="w-4 h-4" />
-              <span>Your Personalized Recommendation</span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center space-x-2 text-indigo-600 dark:text-indigo-400 font-bold text-sm">
+                <Award className="w-4 h-4" />
+                <span>Your Personalized Recommendation</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setAssessmentOpen(true)}
+                className="text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+              >
+                Revise Preferences
+              </button>
             </div>
             <p className="leading-relaxed">
-              Based on your answers, we recommend starting at <strong>Stage {recommendedStage}: {stages[recommendedStage - 1]?.title}</strong>. All earlier and later stages remain fully unlocked for you to explore at your own pace.
+              Based on your experience, goal, <strong>{preferredLanguage.toUpperCase()}</strong> preference, and <strong>{studyTime}/day ({pace} pace)</strong>, we recommend starting at <strong>Stage {recommendedStage}: {stages[recommendedStage - 1]?.title}</strong>. Revising preferences never erases your existing progress.
             </p>
           </div>
         )}
@@ -521,6 +564,56 @@ export default function LearnRoadmapPage() {
                       {opt.label}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              {/* Question 3: Preferred Language, Study Time & Pace */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[var(--foreground)] block">
+                    3. Preferred Language
+                  </label>
+                  <select
+                    value={preferredLanguage}
+                    onChange={(e) => setPreferredLanguage(e.target.value as PreferredLanguage)}
+                    className="w-full p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-xs text-[var(--foreground)]"
+                  >
+                    <option value="python">Python (Beginner-friendly)</option>
+                    <option value="javascript">JavaScript (Web)</option>
+                    <option value="cpp">C++ (DSA / Competitive)</option>
+                    <option value="java">Java (Enterprise / DSA)</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[var(--foreground)] block">
+                    4. Daily Study Time
+                  </label>
+                  <select
+                    value={studyTime}
+                    onChange={(e) => setStudyTime(e.target.value as StudyTime)}
+                    className="w-full p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-xs text-[var(--foreground)]"
+                  >
+                    <option value="15m">15 mins / day</option>
+                    <option value="30m">30 mins / day</option>
+                    <option value="60m">60 mins / day</option>
+                    <option value="90m+">90+ mins / day</option>
+                  </select>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label className="text-xs font-bold text-[var(--foreground)] block">
+                    5. Preferred Pace
+                  </label>
+                  <select
+                    value={pace}
+                    onChange={(e) => setPace(e.target.value as StudyPace)}
+                    className="w-full p-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-xs text-[var(--foreground)]"
+                  >
+                    <option value="gentle">Gentle (Conceptual)</option>
+                    <option value="steady">Steady (Balanced)</option>
+                    <option value="intensive">Intensive (Interview Sprint)</option>
+                  </select>
                 </div>
               </div>
 

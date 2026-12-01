@@ -120,6 +120,38 @@ export default function HomePage() {
   const [potd, setPotd] = useState<DsaProblem>(() => getProblemOfTheDay());
   const [msUntilReset, setMsUntilReset] = useState<number>(0);
   const [activePatternIndex, setActivePatternIndex] = useState<number>(0);
+  const [returningContext] = useState<{
+    hasProgress: boolean;
+    lastProblemTitle: string | null;
+    lastProblemId: string | null;
+    solvedCount: number;
+    readCount: number;
+    recommendedStage: number | null;
+  }>(() => {
+    if (typeof window === 'undefined') {
+      return { hasProgress: false, lastProblemTitle: null, lastProblemId: null, solvedCount: 0, readCount: 0, recommendedStage: null };
+    }
+    try {
+      const lastId = localStorage.getItem('stackup_dsa_last_problem');
+      const solvedRaw = localStorage.getItem('stackup_solved_dsa') || localStorage.getItem('stackup_dsa_solved_ids');
+      const readRaw = localStorage.getItem('stackup_read_topics');
+      const stageRaw = localStorage.getItem('stackup_recommended_stage');
+      const solvedCount = solvedRaw ? (JSON.parse(solvedRaw) as unknown[]).length : 0;
+      const readCount = readRaw ? (JSON.parse(readRaw) as unknown[]).length : 0;
+      const recommendedStage = stageRaw ? parseInt(stageRaw, 10) || null : null;
+      const hasProgress = Boolean(lastId || solvedCount > 0 || readCount > 0 || recommendedStage);
+      return {
+        hasProgress,
+        lastProblemTitle: lastId ? lastId.toUpperCase() : null,
+        lastProblemId: lastId,
+        solvedCount,
+        readCount,
+        recommendedStage,
+      };
+    } catch {
+      return { hasProgress: false, lastProblemTitle: null, lastProblemId: null, solvedCount: 0, readCount: 0, recommendedStage: null };
+    }
+  });
 
   useEffect(() => {
     // Fetch POTD with real-time midnight IST calculation
@@ -164,27 +196,34 @@ export default function HomePage() {
           <div className="max-w-3xl space-y-4">
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#D6EEE6] text-[#103F45] border border-[#A7D7C5]/50">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Technical Interview Preparation &amp; Engineering Workspace</span>
+              <span>From First Principles to Engineering Interviews</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--foreground)] leading-[1.12]">
-              Systematic interview preparation for engineering students.
+              Learn computing, build real skills, and prepare for engineering careers.
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--foreground-muted)] leading-relaxed font-normal">
-              No generic AI dashboards. No disconnected cards. StackUp provides a focused, deliberate workspace to master 150 curated DSA patterns, revise 15 core computer science subjects, drill campus aptitude rounds, and benchmark your resume.
+              Whether you are starting from zero, building your first web projects, practicing 150 DSA problems, revising 18 CS subjects, or checking your resume—StackUp keeps every step in one calm workspace.
             </p>
           </div>
 
           {/* Primary Action Row */}
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
-              href="/practice/potd"
+              href="/learn"
               className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all flex items-center space-x-2 shadow-xs cursor-pointer"
             >
-              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
-              <span>Solve Today&apos;s Challenge (POTD)</span>
+              <span>Start Learning Path</span>
               <ArrowRight className="w-4 h-4 ml-0.5" />
+            </Link>
+
+            <Link
+              href="/practice/potd"
+              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
+            >
+              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
+              <span>Today&apos;s Challenge (POTD)</span>
             </Link>
 
             <Link
@@ -192,15 +231,14 @@ export default function HomePage() {
               className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
             >
               <Code2 className="w-4 h-4 text-emerald-500" />
-              <span>150 Curated DSA Sheet</span>
+              <span>150 DSA Problems</span>
             </Link>
 
             <Link
-              href="/core-cs"
-              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
+              href="/projects"
+              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-all flex items-center space-x-2"
             >
-              <Cpu className="w-4 h-4 text-sky-500" />
-              <span>15 Core CS Subjects</span>
+              <span>Projects</span>
             </Link>
 
             <Link
@@ -211,6 +249,52 @@ export default function HomePage() {
               <span>ATS Resume Evaluator</span>
             </Link>
           </div>
+
+          {/* Returning Learner Continuation OR First-Time Entry */}
+          {returningContext.hasProgress ? (
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-[var(--foreground-muted)]">
+                <span className="font-bold text-[var(--foreground)]">Pick up where you left off: </span>
+                {returningContext.solvedCount > 0 && <span>{returningContext.solvedCount} DSA solved · </span>}
+                {returningContext.readCount > 0 && <span>{returningContext.readCount} topics reviewed · </span>}
+                {returningContext.recommendedStage && <span>Recommended Stage {returningContext.recommendedStage}</span>}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                {returningContext.lastProblemId && (
+                  <Link
+                    href={`/dsa?problem=${returningContext.lastProblemId}`}
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--brand-primary)] text-white hover:opacity-90"
+                  >
+                    Resume Last Problem
+                  </Link>
+                )}
+                <Link
+                  href="/dashboard"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-[var(--foreground)]"
+                >
+                  Open Workspace
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+              {[
+                { label: 'Complete Beginner', sub: 'Start with Digital Foundations', href: '/learn' },
+                { label: 'Coding & DSA', sub: '150 problems & Judge0 IDE', href: '/dsa' },
+                { label: 'CS & Aptitude', sub: '235 topics & 710 quizzes', href: '/core-cs' },
+                { label: 'Projects & Career', sub: '6 blueprints & ATS checker', href: '/projects' },
+              ].map((entry) => (
+                <Link
+                  key={entry.label}
+                  href={entry.href}
+                  className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--brand-primary)]/50 transition-colors"
+                >
+                  <div className="text-xs font-bold text-[var(--foreground)]">{entry.label}</div>
+                  <div className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{entry.sub}</div>
+                </Link>
+              ))}
+            </div>
+          )}
 
           {/* Quality Proof Reassurance */}
           <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--foreground-muted)]">
@@ -682,22 +766,22 @@ export default function HomePage() {
       </section>
 
       {/* ================================================================= */}
-      {/* 7. CALM, PURPOSEFUL FOOTER ENTRY POINTS                           */}
+      {/* 7. HOW PROGRESS WORKS & NEXT STEP                                 */}
       {/* ================================================================= */}
-      <footer className="py-14 bg-[var(--background)] text-center border-t border-[var(--border-subtle)]">
+      <section className="py-14 bg-[var(--background)] text-center border-t border-[var(--border-subtle)]">
         <div className="max-w-2xl mx-auto px-4 space-y-4">
           <h4 className="text-lg font-bold text-[var(--foreground)]">
-            Ready to prepare for technical interviews?
+            How StackUp tracks real progress
           </h4>
-          <p className="text-xs text-[var(--foreground-muted)]">
-            Begin with today&apos;s Problem of the Day or pick up your revision in Core CS.
+          <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
+            Opening a page never counts as mastery. Progress updates only when you mark a topic reviewed, pass practice quizzes, pass Judge0 test cases, or complete SM-2 spaced repetition reviews.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
-              href="/practice/potd"
+              href="/learn"
               className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all shadow-xs"
             >
-              Solve Problem of the Day
+              Start Guided Roadmap
             </Link>
             <Link
               href="/dsa"
@@ -706,14 +790,14 @@ export default function HomePage() {
               150 DSA Sheet
             </Link>
             <Link
-              href="/core-cs"
+              href="/projects"
               className="px-5 py-2.5 rounded-xl font-bold text-xs text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all"
             >
-              Core CS Subjects
+              Practical Projects
             </Link>
           </div>
         </div>
-      </footer>
+      </section>
 
     </div>
   );
