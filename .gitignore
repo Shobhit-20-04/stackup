@@ -49,3 +49,10 @@ scratch/
 
 # load testing telemetry artifacts
 scripts/load-test-results.json
+
+# local-only context packs and generated dev artifacts
+STACKUP_CONTEXT_PACK/
+STACKUP_CONTEXT_PACK.zip
+STACKUP_PROJECT_SUMMARY.txt
+GEMINI.md
+AGENTS.md
