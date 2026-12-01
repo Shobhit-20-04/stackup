@@ -69,6 +69,7 @@ export class AnthropicProvider implements AIProvider {
         system: systemPrompt,
         messages: this.buildMessages(request),
       }),
+      signal: AbortSignal.timeout(25000),
     });
 
     if (!response.ok) {
@@ -129,6 +130,7 @@ export class AnthropicProvider implements AIProvider {
         system: systemPrompt,
         messages: this.buildMessages(request),
       }),
+      signal: AbortSignal.timeout(25000),
     });
 
     if (!response.ok || !response.body) {

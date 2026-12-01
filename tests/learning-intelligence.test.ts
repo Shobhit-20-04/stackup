@@ -557,4 +557,43 @@ describe('StackUp Learning Intelligence: Secure API Route Handlers', () => {
     expect(data.updatedItem.repetitionCount).toBe(2);
     expect(data.updatedItem.intervalDays).toBe(6);
   });
+
+  it('does not flag topics as weak when all logged mistakes are resolved', () => {
+    const resolvedMistakes: MistakeEntry[] = [
+      {
+        id: 'res-1',
+        userId: 'student-1',
+        module: 'dsa',
+        resourceId: 'p1',
+        resourceTitle: 'Valid Parentheses',
+        category: 'Stack & Queue',
+        mistakeType: 'edge_case',
+        userNotes: 'Forgot empty stack check',
+        keyTakeaway: 'Check stack emptiness before pop',
+        isResolved: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+      {
+        id: 'res-2',
+        userId: 'student-1',
+        module: 'dsa',
+        resourceId: 'p2',
+        resourceTitle: 'Min Stack',
+        category: 'Stack & Queue',
+        mistakeType: 'conceptual',
+        userNotes: 'Forgot auxiliary min pair',
+        keyTakeaway: 'Store (val, currentMin) pairs',
+        isResolved: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      },
+    ];
+
+    const insights = detectWeakTopics(resolvedMistakes);
+    expect(insights).toHaveLength(1);
+    expect(insights[0].status).toBe('consistently_well');
+    expect(insights[0].masteryLevel).toBe('proficient');
+    expect(insights[0].failureCount).toBe(0);
+  });
 });

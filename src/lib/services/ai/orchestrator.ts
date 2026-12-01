@@ -29,6 +29,9 @@ function resolveProvider(override?: string): AIProvider {
   const config = getAIConfiguration();
   const choice = (override || config.activeProvider).toLowerCase();
 
+  if (choice === 'local') {
+    return localProvider;
+  }
   if (choice === 'gemini' && geminiProvider.isConfigured()) {
     return geminiProvider;
   }
@@ -140,6 +143,9 @@ export async function* generateAIStream(
     }
   } catch (err: unknown) {
     const errMsg = err instanceof Error ? err.message : String(err);
+    if (primaryProvider.id === 'local') {
+      throw err;
+    }
     console.warn(`[AI Orchestrator] Primary stream failed: ${errMsg}. Falling back to local stream.`);
 
     // Yield warning chunk to notify user cleanly

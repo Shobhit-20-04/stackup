@@ -1,5 +1,7 @@
 import { DSA_PROBLEMS } from '@/lib/data/dsa';
 import { CURRICULUM_DATA } from '@/lib/data/curriculum';
+import { PRACTICAL_PROJECTS } from '@/lib/data/projects';
+import { TECHNICAL_GLOSSARY } from '@/lib/data/glossary';
 import type { Topic, SectionCategory } from '@/lib/data/curriculum/types';
 import { getLearningIntelligenceSummary } from '@/lib/services/learning-intelligence/intelligence-engine';
 import type { GroundedSource, UserPersonalizationContext } from './types';
@@ -163,6 +165,91 @@ function searchCurriculumTopics(
 }
 
 /**
+ * Searches StackUp's guided practical projects for matches.
+ */
+function searchPracticalProjects(query: string, tokens: string[]): GroundedSource[] {
+  const qLower = query.toLowerCase().trim();
+  const results: GroundedSource[] = [];
+
+  for (const project of PRACTICAL_PROJECTS) {
+    const titleLower = project.title.toLowerCase();
+    const objectiveLower = project.objective.toLowerCase();
+    const techText = [
+      project.techChoices.frontend,
+      project.techChoices.backend,
+      project.techChoices.database,
+      project.techChoices.deployment,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+    let score = 0;
+
+    if (qLower.includes(titleLower) || titleLower.includes(qLower)) score += 45;
+    if (qLower.includes('project') || qLower.includes('portfolio') || qLower.includes('build')) score += 6;
+
+    for (const token of tokens) {
+      if (titleLower.includes(token)) score += 14;
+      if (objectiveLower.includes(token)) score += 6;
+      if (techText.includes(token)) score += 6;
+    }
+
+    if (score >= 16) {
+      results.push({
+        title: project.title,
+        category: `Projects (${project.level})`,
+        snippet: [
+          `**Project:** ${project.title} (${project.level} | ~${project.estimatedHours}h)`,
+          `**Objective:** ${project.objective}`,
+          `**Milestones:** ${project.milestones.map((m) => m.title).slice(0, 3).join(' -> ')}`,
+          `**Prerequisites:** ${project.prerequisites.join(', ')}`,
+        ].join('\n'),
+        url: '/projects',
+        relevanceScore: score,
+      });
+    }
+  }
+
+  return results;
+}
+
+/**
+ * Searches StackUp's beginner-friendly Technical Glossary.
+ */
+function searchTechnicalGlossary(query: string, tokens: string[]): GroundedSource[] {
+  const qLower = query.toLowerCase().trim();
+  const results: GroundedSource[] = [];
+
+  for (const entry of TECHNICAL_GLOSSARY) {
+    const termLower = entry.term.toLowerCase();
+    let score = 0;
+
+    if (qLower.includes(termLower)) score += 35;
+    for (const token of tokens) {
+      if (termLower === token) score += 25;
+      else if (termLower.includes(token)) score += 10;
+      if (entry.simpleDefinition.toLowerCase().includes(token)) score += 3;
+    }
+
+    if (score >= 20) {
+      results.push({
+        title: `${entry.term} (Glossary)`,
+        category: 'Technical Glossary',
+        snippet: [
+          `**Simple Definition:** ${entry.simpleDefinition}`,
+          `**Technical Definition:** ${entry.technicalDefinition}`,
+          `**Analogy:** ${entry.realWorldAnalogy}`,
+        ].join('\n'),
+        url: entry.lessonUrl || '/glossary',
+        relevanceScore: score,
+      });
+    }
+  }
+
+  return results;
+}
+
+/**
  * Searches ATS resume guidelines when resume queries are detected.
  */
 function searchAtsGuidelines(query: string): GroundedSource[] {
@@ -205,6 +292,8 @@ export function retrieveRelevantKnowledge(
 
   const dsaMatches = sectionFilter === 'aptitude' ? [] : searchDsaProblems(query, tokens);
   const curriculumMatches = searchCurriculumTopics(query, tokens, sectionFilter);
+  const projectMatches = (sectionFilter === 'aptitude' || sectionFilter === 'core-cs') ? [] : searchPracticalProjects(query, tokens);
+  const glossaryMatches = sectionFilter === 'aptitude' ? [] : searchTechnicalGlossary(query, tokens);
   const atsMatches = (sectionFilter === 'aptitude' || sectionFilter === 'core-cs') ? [] : searchAtsGuidelines(query);
 
   if (sectionFilter === 'aptitude') {
@@ -221,7 +310,7 @@ export function retrieveRelevantKnowledge(
     }
   }
 
-  const combined = [...dsaMatches, ...curriculumMatches, ...atsMatches];
+  const combined = [...dsaMatches, ...curriculumMatches, ...projectMatches, ...glossaryMatches, ...atsMatches];
 
   // Sort descending by relevance score
   combined.sort((a, b) => b.relevanceScore - a.relevanceScore);
@@ -247,7 +336,7 @@ export function retrieveRelevantKnowledge(
 export function retrievePersonalizedLearningContext(
   userId?: string
 ): UserPersonalizationContext | null {
-  if (!userId) return null;
+  if (!userId || typeof window === 'undefined') return null;
 
   try {
     const summary = getLearningIntelligenceSummary();

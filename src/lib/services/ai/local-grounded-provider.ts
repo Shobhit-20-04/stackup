@@ -83,9 +83,25 @@ ${personal.recentlyFailedProblems && personal.recentlyFailedProblems.length > 0 
     // 2. If high-relevance StackUp sources were retrieved, ground the answer in them
     if (sources.length > 0) {
       const primary = sources[0];
+      const wantsHintOnly =
+        /\b(hint|clue|nudge|without (?:the )?(?:full )?solution|don'?t spoil|where (?:do|should) i start)\b/i.test(q) &&
+        !/\b(show me (?:the )?(?:full )?solution|give me (?:the )?(?:full )?solution|complete code|show me the code)\b/i.test(q);
 
       // A. DSA Problem match
       if (primary.category.startsWith('DSA')) {
+        if (wantsHintOnly) {
+          const patternName = primary.category.replace(/^DSA:\s*/, '');
+          return `### Hint for ${primary.title} (${primary.difficulty} | ${patternName})
+
+Here is a progressive hint without spoiling the full solution:
+
+1. **Pattern Clue:** Think about how **${patternName}** can reduce repeated work as you scan the input.
+2. **Guiding Question:** What key information do you need to remember from earlier elements so each step only inspects the current element once?
+3. **Edge Cases to Keep in Mind:** Empty or minimal inputs, duplicates, and boundary values.
+
+*Try coding your idea in the [StackUp Workspace](${primary.url}), or ask for the full approach when you are ready!*`;
+        }
+
         return `### ${primary.title} (${primary.difficulty} | ${primary.category})
 
 ${primary.snippet}
@@ -100,6 +116,24 @@ ${primary.snippet}
    - Always optimize time complexity first before minimizing auxiliary space.
 
 *Practice this problem on StackUp:* [Open Workspace](${primary.url})`;
+      }
+
+      // B. Projects match
+      if (primary.category.startsWith('Projects')) {
+        return `### ${primary.title} (${primary.category})
+
+${primary.snippet}
+
+*Build this step-by-step in [StackUp Projects](${primary.url || '/projects'}).*`;
+      }
+
+      // C. Technical Glossary match
+      if (primary.category === 'Technical Glossary') {
+        return `### ${primary.title}
+
+${primary.snippet}
+
+*Explore more beginner-friendly terms in the [StackUp Glossary](/glossary) or jump to the [related lesson](${primary.url || '/learn'}).*`;
       }
 
       // B. Core CS Curriculum match
@@ -140,17 +174,15 @@ ${primary.snippet}
       }
     }
 
-    // 3. Fallback educational overview when no exact match exists
-    return `### StackUp Educational Guidance
+    // 3. Honest fallback when no matching StackUp source was found
+    return `### StackUp Grounded Guidance
 
-I am your technical interview coach and computer science tutor on StackUp.
+I could not find an exact match for this query in StackUp's verified DSA, Core CS, Aptitude, Projects, or Glossary catalog (and offline fallback mode is active without a live cloud model).
 
-#### How I Can Help You:
-1. **Data Structures & Algorithms (DSA):** Explain optimal approaches, time & space complexity ($O(n)$, $O(\log n)$), and code patterns across our 150 curated problems.
-2. **Core CS Subjects:** Deep dives into Operating Systems (threads, paging, locks), DBMS (ACID, indexing, normal forms), Computer Networks (TCP/IP, HTTP/3), and System Design.
-3. **Aptitude & Screening:** Quick formulas for quantitative reasoning, time & work, probability, and logical puzzles.
-4. **ATS Resume Optimization:** Rewrite bullets using the STAR method with measurable metrics.
-
-*Tip:* Ask a specific question like *"How do I approach Two Sum?"*, *"Explain ACID properties"*, or *"What are my weak topics?"* to receive detailed step-by-step coaching!`;
+#### General Guidance (Not Verified Against a Specific StackUp Lesson):
+1. **Data Structures & Algorithms (DSA):** Ask about a specific problem or pattern (e.g. *"How do I approach Two Sum?"* or *"Give me a hint for 3Sum"*).
+2. **Core CS Subjects:** Ask about Operating Systems (deadlocks, threads), DBMS (ACID, indexing), Computer Networks (TCP/IP), or System Design.
+3. **Aptitude & Screening:** Ask for quantitative formulas (permutations, probability, time & work).
+4. **Projects & Career:** Ask about guided portfolio projects or STAR-format ATS resume bullets.`;
   }
 }

@@ -96,13 +96,39 @@ export default function ChatWidget() {
   const [currentUser, setCurrentUser] = useState<UserSession | null>(getFastCachedUser);
   const [userPromptCount, setUserPromptCount] = useState(0);
   const [activeModelInfo, setActiveModelInfo] = useState<string>('StackUp AI');
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 'welcome',
+      role: 'assistant',
+      content: 'Welcome to **StackUp Assistant**. Need algorithmic intuition, core CS concept clarification, or ATS resume advice? Type a query or select a topic below.',
+    },
+  ]);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const msgIdRef = useRef(1);
 
   useEffect(() => {
-    getCurrentUser().then((u) => setCurrentUser(u));
+    getCurrentUser().then((u) => {
+      setCurrentUser(u);
+      if (u) {
+        fetch('/api/chat?history=true&limit=20')
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (Array.isArray(data?.messages) && data.messages.length > 0) {
+              const loaded: Message[] = data.messages.map(
+                (m: { id?: string; role?: string; content?: string }, idx: number) => ({
+                  id: m.id || `hist-${idx}`,
+                  role: m.role === 'user' ? 'user' : 'assistant',
+                  content: String(m.content || ''),
+                })
+              );
+              setMessages((prev) => (prev.length <= 1 ? [...prev, ...loaded] : prev));
+            }
+          })
+          .catch(() => {});
+      }
+    });
 
     // Fetch active provider telemetry
     fetch('/api/chat')
@@ -118,14 +144,6 @@ export default function ChatWidget() {
       })
       .catch(() => {});
   }, []);
-
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      id: 'welcome',
-      role: 'assistant',
-      content: 'Welcome to **StackUp Assistant**. Need algorithmic intuition, core CS concept clarification, or ATS resume advice? Type a query or select a topic below.',
-    },
-  ]);
 
   const sectionContext = React.useMemo(() => {
     if (pathname.includes('/dsa')) return 'DSA Practice Hub';
@@ -200,6 +218,9 @@ export default function ChatWidget() {
 
   const handleClearChat = () => {
     handleStopStream();
+    if (currentUser) {
+      fetch('/api/chat', { method: 'DELETE' }).catch(() => {});
+    }
     setMessages([
       {
         id: 'welcome',
@@ -284,7 +305,20 @@ export default function ChatWidget() {
 
             try {
               const chunk = JSON.parse(dataStr);
-              if (chunk.delta) {
+              if (chunk.error) {
+                setMessages((prev) =>
+                  prev.map((m) =>
+                    m.id === assistantMessageId
+                      ? {
+                          ...m,
+                          content: accumulatedReply || chunk.error,
+                          error: !accumulatedReply,
+                          isStreaming: false,
+                        }
+                      : m
+                  )
+                );
+              } else if (chunk.delta) {
                 accumulatedReply += chunk.delta;
                 setMessages((prev) =>
                   prev.map((m) =>

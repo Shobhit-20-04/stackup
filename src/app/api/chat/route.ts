@@ -175,12 +175,96 @@ ${context ? `*Active context:* **${context}**\n\n` : ''}I can help you with:
 Feel free to ask a specific concept question, ask for code in Python/C++/Java/TypeScript, or paste a resume bullet point to rewrite!`;
 }
 
+async function persistChatTurn(userId: string | undefined, userMessage: string, assistantReply: string) {
+  if (!userId || !assistantReply.trim()) return;
+  try {
+    const supabase = await createClient();
+    const rows = [
+      { user_id: userId, role: 'user', content: userMessage.slice(0, 4000) },
+      { user_id: userId, role: 'assistant', content: assistantReply.slice(0, 8000) },
+    ];
+    await (supabase.from('chat_messages') as unknown as {
+      insert: (data: Array<{ user_id: string; role: string; content: string }>) => Promise<unknown>;
+    }).insert(rows);
+  } catch {
+    // Ignore persistence failures so chat remains available
+  }
+}
+
 /**
- * Health check & telemetry endpoint reporting active AI provider status.
+ * Health check & telemetry endpoint reporting active AI provider status,
+ * or paginated user-scoped chat history when ?history=true.
  */
-export async function GET() {
+export async function GET(req?: NextRequest) {
+  if (req && req.nextUrl?.searchParams.get('history') === 'true') {
+    const auth = await authenticateUserRequest(req);
+    if (!auth.authenticated || !auth.user) {
+      return NextResponse.json({ error: 'Authentication required to load chat history.' }, { status: 401 });
+    }
+
+    const rawLimit = Number(req.nextUrl.searchParams.get('limit') || '30');
+    const rawOffset = Number(req.nextUrl.searchParams.get('offset') || '0');
+    const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, Math.floor(rawLimit))) : 30;
+    const offset = Number.isFinite(rawOffset) ? Math.max(0, Math.floor(rawOffset)) : 0;
+
+    try {
+      const supabase = await createClient();
+      const { data, error } = await supabase
+        .from('chat_messages')
+        .select('id, role, content, created_at')
+        .eq('user_id', auth.user.id)
+        .order('created_at', { ascending: false })
+        .range(offset, offset + limit);
+
+      if (error) {
+        return NextResponse.json({ error: 'Failed to load chat history.' }, { status: 500 });
+      }
+
+      const rows = Array.isArray(data) ? data : [];
+      const hasMore = rows.length > limit;
+      const page = rows.slice(0, limit).reverse();
+
+      return NextResponse.json({
+        messages: page,
+        hasMore,
+      });
+    } catch {
+      return NextResponse.json({ error: 'Failed to load chat history.' }, { status: 500 });
+    }
+  }
+
   const info = getAIProviderInfo();
   return NextResponse.json(info);
+}
+
+/**
+ * Safely deletes the authenticated user's persisted chat history.
+ */
+export async function DELETE(req: NextRequest) {
+  if (!verifyCsrfOrigin(req)) {
+    return NextResponse.json({ error: 'Cross-site request rejected.' }, { status: 403 });
+  }
+
+  const auth = await authenticateUserRequest(req);
+  if (!auth.authenticated || !auth.user) {
+    return NextResponse.json({ error: 'Authentication required to delete chat history.' }, { status: 401 });
+  }
+
+  try {
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from('chat_messages')
+      .delete()
+      .eq('user_id', auth.user.id);
+
+    if (error) {
+      return NextResponse.json({ error: 'Failed to clear chat history.' }, { status: 500 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: 'Failed to clear chat history.' }, { status: 500 });
+  }
 }
 
 /**
@@ -239,11 +323,16 @@ export async function POST(req: NextRequest) {
       const stream = new ReadableStream({
         async start(controller) {
           const encoder = new TextEncoder();
+          let fullReply = '';
           try {
             for await (const chunk of generateAIStream(aiRequest)) {
+              if (chunk.delta) {
+                fullReply += chunk.delta;
+              }
               const data = JSON.stringify(chunk);
               controller.enqueue(encoder.encode(`data: ${data}\n\n`));
             }
+            await persistChatTurn(userId, message, fullReply);
           } catch (err: unknown) {
             const errorMsg = err instanceof Error ? err.message : 'Streaming error occurred.';
             const errData = JSON.stringify({ error: errorMsg, done: true });
@@ -265,22 +354,7 @@ export async function POST(req: NextRequest) {
 
     // 2. Standard JSON response
     const response = await generateAIResponse(aiRequest);
-
-    // Optional: Log message to Supabase chat_messages table if authenticated
-    try {
-      if (userId) {
-        const supabase = await createClient();
-        await (supabase.from('chat_messages') as unknown as {
-          insert: (data: { user_id: string; role: string; content: string }) => Promise<unknown>;
-        }).insert({
-          user_id: userId,
-          role: 'user',
-          content: message,
-        });
-      }
-    } catch {
-      // ignore logging failures
-    }
+    await persistChatTurn(userId, message, response.reply);
 
     return NextResponse.json({
       reply: response.reply,

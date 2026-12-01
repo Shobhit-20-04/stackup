@@ -310,38 +310,55 @@ export function rescheduleRevision(
 export function detectWeakTopics(mistakes: MistakeEntry[]): WeakTopicInsight[] {
   const categoryStats: Record<
     string,
-    { failureCount: number; module: LearningModule; sampleMistake: MistakeEntry }
+    { activeFailures: number; resolvedCount: number; module: LearningModule; sampleMistake: MistakeEntry }
   > = {};
 
   for (const m of mistakes) {
     if (!categoryStats[m.category]) {
-      categoryStats[m.category] = { failureCount: 0, module: m.module, sampleMistake: m };
+      categoryStats[m.category] = {
+        activeFailures: 0,
+        resolvedCount: 0,
+        module: m.module,
+        sampleMistake: m,
+      };
     }
-    categoryStats[m.category].failureCount += 1;
+    if (m.isResolved) {
+      categoryStats[m.category].resolvedCount += 1;
+    } else {
+      categoryStats[m.category].activeFailures += 1;
+    }
   }
 
   const insights: WeakTopicInsight[] = Object.entries(categoryStats).map(
     ([category, stats]) => {
-      const failures = stats.failureCount;
-      const totalEstimated = failures + 2; // Baseline observed volume
-      const accuracy = Math.max(10, Math.round(((totalEstimated - failures) / totalEstimated) * 100));
+      const failures = stats.activeFailures;
+      const totalLogged = stats.activeFailures + stats.resolvedCount;
+      const totalEstimated = failures + 2;
+      const accuracy =
+        totalLogged > 0 && failures === 0
+          ? 100
+          : Math.max(10, Math.round(((totalEstimated - failures) / totalEstimated) * 100));
 
       let masteryLevel: WeakTopicInsight['masteryLevel'] = 'proficient';
       let status: WeakTopicInsight['status'] = 'consistently_well';
-      let reason = `${failures} mistake(s) logged in this topic.`;
+      let reason = `${failures} active mistake(s) logged in this topic.`;
 
-      if (failures < 2) {
+      if (failures === 0 && stats.resolvedCount > 0) {
+        status = 'consistently_well';
+        masteryLevel = 'proficient';
+        reason = `All ${stats.resolvedCount} logged mistake(s) in this topic have been marked resolved.`;
+      } else if (failures < 2) {
         status = 'insufficient_activity';
         masteryLevel = 'developing';
-        reason = `Only 1 mistake logged. More practice required to establish diagnostic trend.`;
+        reason = `Only 1 active mistake logged. More practice required to establish diagnostic trend.`;
       } else if (failures >= 3 || accuracy < 50) {
         status = 'needs_attention';
         masteryLevel = 'critical';
-        reason = `High mistake recurrence (${failures} logged). Conceptual gaps detected in core problem patterns.`;
+        reason = `High mistake recurrence (${failures} unresolved logged). Conceptual gaps detected in core problem patterns.`;
       } else {
         status = 'revisit_recommended';
         masteryLevel = 'developing';
-        reason = `Moderate difficulty observed with ${failures} mistakes. Targeted revision suggested.`;
+        reason = `Moderate difficulty observed with ${failures} unresolved mistakes. Targeted revision suggested.`;
       }
 
       const actionUrl =
@@ -355,11 +372,11 @@ export function detectWeakTopics(mistakes: MistakeEntry[]): WeakTopicInsight[] {
         topicName: category,
         module: stats.module,
         failureCount: failures,
-        totalAttempts: totalEstimated,
+        totalAttempts: totalLogged,
         accuracyPercentage: accuracy,
         masteryLevel,
         status,
-        supportingDataText: `Based on ${failures} recorded mistakes across ${stats.module.toUpperCase()}`,
+        supportingDataText: `Based on ${failures} recorded mistakes (${stats.resolvedCount} resolved) across ${stats.module.toUpperCase()}`,
         reason,
         actionUrl,
       };

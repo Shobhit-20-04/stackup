@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   getAIConfiguration,
   retrieveRelevantKnowledge,
+  retrievePersonalizedLearningContext,
   buildSystemPrompt,
   validateSyntax,
   verifyCodeSnippet,
@@ -266,6 +267,46 @@ int main() {
         expect(response.reply).toBeDefined();
         expect(response.reply.length).toBeGreaterThan(20);
       }
+    });
+  });
+
+  // ==========================================
+  // Category H: Hint-First Pedagogy, Projects/Glossary RAG & Honest Uncertainty
+  // ==========================================
+  describe('Category H: Hint-First Pedagogy, Projects/Glossary RAG & Honest Uncertainty', () => {
+    it('respects providerOverride=local and delivers progressive hints without spoiling full solution', async () => {
+      const response = await generateAIResponse({
+        message: 'Give me a hint for Two Sum without the full solution',
+        sectionContext: 'DSA Practice Hub',
+        providerOverride: 'local',
+      });
+
+      expect(response.provider).toBe('local');
+      expect(response.reply).toContain('Hint for Two Sum');
+      expect(response.reply).toContain('Guiding Question');
+    });
+
+    it('retrieves StackUp Practical Projects and Technical Glossary entries via RAG', () => {
+      const projectSources = retrieveRelevantKnowledge('guided portfolio project developer');
+      expect(projectSources.some((s) => s.category.startsWith('Projects'))).toBe(true);
+
+      const glossarySources = retrieveRelevantKnowledge('what is an algorithm glossary');
+      expect(glossarySources.some((s) => s.category === 'Technical Glossary')).toBe(true);
+    });
+
+    it('states uncertainty honestly when no StackUp lesson matches an unknown query', async () => {
+      const response = await generateAIResponse({
+        message: 'Explain xyrthqvz-99912',
+        providerOverride: 'local',
+      });
+
+      expect(response.reply).toContain('could not find an exact match');
+      expect(response.reply).toContain('Not Verified Against a Specific StackUp Lesson');
+    });
+
+    it('does not leak browser starter mistakes on server-side personalization lookup', () => {
+      const ctx = retrievePersonalizedLearningContext('user-123');
+      expect(ctx).toBeNull();
     });
   });
 });

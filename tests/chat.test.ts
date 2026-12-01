@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
+import { NextRequest } from 'next/server';
 import { checkRateLimit } from '../src/lib/services/rate-limit';
-import { generateLocalAiResponse } from '../src/app/api/chat/route';
+import { generateLocalAiResponse, GET as chatGET, DELETE as chatDELETE } from '../src/app/api/chat/route';
 
 describe('Chat Assistant & Educational Responses', () => {
   it('enforces chat rate limits under rapid messaging', () => {
@@ -38,6 +39,19 @@ describe('Chat Assistant & Educational Responses', () => {
     const netResponse = generateLocalAiResponse('Explain the TCP 3-way handshake');
     expect(netResponse).toContain('SYN');
     expect(netResponse).toContain('SYN-ACK');
+  });
+
+  it('requires authentication to read or delete persisted chat history', async () => {
+    const getReq = new NextRequest('http://localhost:3000/api/chat?history=true');
+    const getRes = await chatGET(getReq);
+    expect(getRes.status).toBe(401);
+
+    const delReq = new NextRequest('http://localhost:3000/api/chat', {
+      method: 'DELETE',
+      headers: { origin: 'http://localhost:3000' },
+    });
+    const delRes = await chatDELETE(delReq);
+    expect(delRes.status).toBe(401);
   });
 });
 

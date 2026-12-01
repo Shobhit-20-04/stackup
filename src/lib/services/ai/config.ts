@@ -17,7 +17,7 @@ export const SUPPORTED_GEMINI_MODELS = [
 ] as const;
 
 export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-export const DEFAULT_ANTHROPIC_MODEL = 'claude-3-5-sonnet-20241022';
+export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5-5';
 
 export function getAIConfiguration(): AIConfiguration {
   const rawProvider = (process.env.AI_PROVIDER || 'auto').toLowerCase().trim();
