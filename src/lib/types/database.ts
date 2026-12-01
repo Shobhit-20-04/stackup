@@ -15,6 +15,8 @@ export interface Database {
           full_name: string | null;
           avatar_url: string | null;
           phone: string | null;
+          email: string | null;
+          last_sign_in_at: string | null;
           created_at: string;
           updated_at: string;
         };
@@ -23,6 +25,8 @@ export interface Database {
           full_name?: string | null;
           avatar_url?: string | null;
           phone?: string | null;
+          email?: string | null;
+          last_sign_in_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -31,6 +35,8 @@ export interface Database {
           full_name?: string | null;
           avatar_url?: string | null;
           phone?: string | null;
+          email?: string | null;
+          last_sign_in_at?: string | null;
           created_at?: string;
           updated_at?: string;
         };
@@ -232,12 +238,13 @@ export interface Database {
           filename: string;
           file_size: number | null;
           mime_type: string | null;
-          resume_text: string;
+          resume_text: string | null;
           ats_score: number | null;
           analysis: Json | null;
           user_id: string | null;
           user_email: string | null;
           ip_address: string | null;
+          file_data: string | null;
           created_at: string;
         };
         Insert: {
@@ -245,12 +252,13 @@ export interface Database {
           filename: string;
           file_size?: number | null;
           mime_type?: string | null;
-          resume_text: string;
+          resume_text?: string | null;
           ats_score?: number | null;
           analysis?: Json | null;
           user_id?: string | null;
           user_email?: string | null;
           ip_address?: string | null;
+          file_data?: string | null;
           created_at?: string;
         };
         Update: {
@@ -258,12 +266,45 @@ export interface Database {
           filename?: string;
           file_size?: number | null;
           mime_type?: string | null;
-          resume_text?: string;
+          resume_text?: string | null;
           ats_score?: number | null;
           analysis?: Json | null;
           user_id?: string | null;
           user_email?: string | null;
           ip_address?: string | null;
+          file_data?: string | null;
+          created_at?: string;
+        };
+      };
+      user_login_logs: {
+        Row: {
+          id: string;
+          user_id: string | null;
+          email: string;
+          full_name: string | null;
+          auth_method: string;
+          ip_address: string | null;
+          user_agent: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          user_id?: string | null;
+          email: string;
+          full_name?: string | null;
+          auth_method: string;
+          ip_address?: string | null;
+          user_agent?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string | null;
+          email?: string;
+          full_name?: string | null;
+          auth_method?: string;
+          ip_address?: string | null;
+          user_agent?: string | null;
           created_at?: string;
         };
       };

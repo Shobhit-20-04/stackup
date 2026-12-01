@@ -2,7 +2,7 @@ import { authenticateUserRequest } from '@/lib/auth/server-auth';
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import { createClient } from '@/lib/supabase/server';
-import { sanitizeFilename, validateFileMagic, verifyCsrfOrigin } from '@/lib/security/sanitize';
+import { sanitizeFilename, sanitizeText, validateFileMagic, verifyCsrfOrigin } from '@/lib/security/sanitize';
 import type { Json } from '@/lib/types/database';
 import { 
   analyzeResume, 
@@ -63,8 +63,10 @@ export async function POST(req: NextRequest) {
 
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
-    const customJd = (formData.get('jobDescription') as string | null) || undefined;
-    const targetRole = (formData.get('targetRole') as string | null) || undefined;
+    const rawJd = formData.get('jobDescription') as string | null;
+    const rawRole = formData.get('targetRole') as string | null;
+    const customJd = rawJd ? sanitizeText(rawJd, 10000) || undefined : undefined;
+    const targetRole = rawRole ? sanitizeText(rawRole, 120) || undefined : undefined;
     const experienceLevelRaw = (formData.get('experienceLevel') as string | null) || 'student_fresher';
     
     const validLevels: ExperienceLevel[] = ['student_fresher', 'junior', 'mid_senior'];
@@ -169,7 +171,6 @@ export async function POST(req: NextRequest) {
           filename: analysis.filename,
           ats_score: analysis.ats_score,
           feedback: analysis as unknown as Json,
-          resume_text: analysis.parsingReport.cleanText,
         }).catch(() => {});
       }
     } catch (dbErr) {

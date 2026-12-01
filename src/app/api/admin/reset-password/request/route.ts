@@ -65,13 +65,28 @@ export async function POST(req: NextRequest) {
           auth: { autoRefreshToken: false, persistSession: false },
         });
 
-        // Resolve absolute origin for redirect callback
-        const forwardedHost = req.headers.get('x-forwarded-host');
-        const host = req.headers.get('host');
-        const proto = req.headers.get('x-forwarded-proto') || 'https';
-        const origin = req.headers.get('origin') || 
-          (forwardedHost ? `https://${forwardedHost}` : host ? `${proto}://${host}` : (process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'));
-        const redirectTo = `${origin}/auth/callback?next=/admin%3Frecovery%3Dtrue`;
+        // Resolve validated origin for redirect callback (prevent host-header injection)
+        const appUrl = process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000';
+        const appHost = (() => {
+          try {
+            return new URL(appUrl).host;
+          } catch {
+            return null;
+          }
+        })();
+        const rawHost = req.headers.get('x-forwarded-host') || req.headers.get('host');
+        const isSafeHost = Boolean(
+          rawHost &&
+            /^[a-z0-9.-]+(?::\d+)?$/i.test(rawHost) &&
+            (rawHost.startsWith('localhost') ||
+              rawHost.startsWith('127.0.0.1') ||
+              rawHost === appHost ||
+              rawHost.endsWith('.vercel.app'))
+        );
+        const safeOrigin = isSafeHost
+          ? `${rawHost!.startsWith('localhost') || rawHost!.startsWith('127.0.0.1') ? 'http' : 'https'}://${rawHost}`
+          : appUrl;
+        const redirectTo = `${safeOrigin}/auth/callback?next=/admin%3Frecovery%3Dtrue`;
 
         const { error: resetErr } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
           redirectTo,

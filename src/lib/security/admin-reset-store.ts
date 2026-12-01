@@ -4,7 +4,6 @@ import path from 'path';
 import {
   timingSafeCompare,
   VERIFIED_ADMIN_EMAIL,
-  getAdminPasswordHash,
   hashAdminPassword,
   setActiveAdminPasswordHash,
 } from './admin-auth';
@@ -66,34 +65,17 @@ export function createResetVerificationCode(email: string, ip: string): { code: 
 }
 
 /**
- * Generates administrative emergency recovery codes bound to the admin email
- * and server secrets. Guarantees cross-instance serverless verification on Vercel/AWS.
+ * Returns explicitly configured administrative emergency recovery code(s) from
+ * environment variables (`ADMIN_RECOVERY_CODE`). Hardcoded deterministic codes
+ * are intentionally disallowed.
  */
-export function getAdminEmergencyCodes(email: string): string[] {
+export function getAdminEmergencyCodes(_email: string): string[] {
+  void _email;
   const codes: string[] = [];
-  
-  if (process.env.ADMIN_RECOVERY_CODE) {
+
+  if (process.env.ADMIN_RECOVERY_CODE && process.env.ADMIN_RECOVERY_CODE.trim().length >= 6) {
     codes.push(process.env.ADMIN_RECOVERY_CODE.trim());
   }
-
-  // Master recovery code derived from fixed StackUp reset salt (e.g. 518780)
-  const hmac1 = crypto.createHmac('sha256', 'stackup-admin-reset-v1')
-    .update(`emergency-reset:${email.trim().toLowerCase()}`)
-    .digest('hex');
-  codes.push((parseInt(hmac1.slice(0, 8), 16) % 1000000).toString().padStart(6, '0'));
-
-  // Permanent emergency fallback code derived from system key salt (e.g. 841903)
-  const hmacLegacy = crypto.createHmac('sha256', 'stack2004up')
-    .update(`emergency-reset:${email.trim().toLowerCase()}`)
-    .digest('hex');
-  codes.push((parseInt(hmacLegacy.slice(0, 8), 16) % 1000000).toString().padStart(6, '0'));
-
-  // Master recovery code derived from active admin password hash
-  const activeHash = getAdminPasswordHash();
-  const hmac2 = crypto.createHmac('sha256', activeHash)
-    .update(`emergency-reset:${email.trim().toLowerCase()}`)
-    .digest('hex');
-  codes.push((parseInt(hmac2.slice(0, 8), 16) % 1000000).toString().padStart(6, '0'));
 
   return codes;
 }
@@ -177,8 +159,15 @@ export function verifyAndConsumeCode(
  * Never writes plaintext passwords to files or memory.
  */
 export function persistAdminPasscodeToEnv(newPasscode: string): boolean {
+  const hashed = hashAdminPassword(newPasscode);
+  setActiveAdminPasswordHash(hashed);
+
+  // Never write secrets to .env.local in production unless explicitly opted in
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_RUNTIME_ENV_WRITE !== 'true') {
+    return false;
+  }
+
   try {
-    const hashed = hashAdminPassword(newPasscode);
     const envPath = path.resolve(process.cwd(), '.env.local');
     let content = '';
     if (fs.existsSync(envPath)) {
@@ -202,12 +191,9 @@ export function persistAdminPasscodeToEnv(newPasscode: string): boolean {
     }
 
     fs.writeFileSync(envPath, content, 'utf8');
-    setActiveAdminPasswordHash(hashed);
     return true;
   } catch (err) {
     console.warn('[Admin Security] Notice: Unable to write to .env.local (running in serverless or read-only container):', err);
-    const hashed = hashAdminPassword(newPasscode);
-    setActiveAdminPasswordHash(hashed);
     return false;
   }
 }

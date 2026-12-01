@@ -308,7 +308,9 @@ describe('Security: Privilege Escalation & Role Authorization Defense', () => {
     expect(json.code).toBe('FORBIDDEN_PRIVILEGE_ESCALATION');
   });
 
-  it('permits student session creation with sanitized student role', async () => {
+  it('permits student session creation with sanitized student role in local fallback mode', async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
     const { POST } = await import('@/app/api/auth/session/create/route');
     const req = new NextRequest('http://localhost:3000/api/auth/session/create', {
       method: 'POST',
@@ -320,5 +322,25 @@ describe('Security: Privilege Escalation & Role Authorization Defense', () => {
     const json = await res.json();
     expect(json.session.role).toBe('student');
     expect(json.session.userId).toBe('student-42');
+    if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+  });
+
+  it('rejects cross-site CSRF POSTs to /api/dsa/execute and /api/dsa/submit', async () => {
+    const { POST: execPost } = await import('@/app/api/dsa/execute/route');
+    const { POST: submitPost } = await import('@/app/api/dsa/submit/route');
+
+    for (const handler of [execPost, submitPost]) {
+      const req = new NextRequest('http://localhost:3000/api/dsa/execute', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          host: 'localhost:3000',
+          origin: 'https://evil-attacker.example.com',
+        },
+        body: JSON.stringify({ problemId: 'dsa-1', language: 'python', sourceCode: 'print(1)' }),
+      });
+      const res = await handler(req);
+      expect(res.status).toBe(403);
+    }
   });
 });

@@ -202,15 +202,23 @@ describe('Striver SDE Sheet & Recovery Regression Suite', () => {
       expect(attemptAfterLockout.success).toBe(false);
     });
 
-    it('verifies deterministic admin emergency codes for serverless reliability', () => {
+    it('rejects legacy hardcoded emergency codes and honors ADMIN_RECOVERY_CODE env only', () => {
+      const prevCode = process.env.ADMIN_RECOVERY_CODE;
+      delete process.env.ADMIN_RECOVERY_CODE;
+
+      expect(getAdminEmergencyCodes('shobhitagrawal2004@gmail.com')).toEqual([]);
+      expect(verifyAndConsumeCode('shobhitagrawal2004@gmail.com', '518780').success).toBe(false);
+      expect(verifyAndConsumeCode('shobhitagrawal2004@gmail.com', '841903').success).toBe(false);
+
+      process.env.ADMIN_RECOVERY_CODE = '739204';
       const codes = getAdminEmergencyCodes('shobhitagrawal2004@gmail.com');
-      expect(codes.length).toBeGreaterThanOrEqual(2);
-      expect(codes).toContain('518780');
-      expect(codes).toContain('841903');
-      for (const c of codes) {
-        expect(c).toMatch(/^\d{6}$/);
-        const res = verifyAndConsumeCode('shobhitagrawal2004@gmail.com', c);
-        expect(res.success).toBe(true);
+      expect(codes).toEqual(['739204']);
+      expect(verifyAndConsumeCode('shobhitagrawal2004@gmail.com', '739204').success).toBe(true);
+
+      if (prevCode !== undefined) {
+        process.env.ADMIN_RECOVERY_CODE = prevCode;
+      } else {
+        delete process.env.ADMIN_RECOVERY_CODE;
       }
     });
 

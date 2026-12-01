@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { verifyAdminRequest } from '@/lib/security/admin-auth';
 import { verifyCsrfOrigin } from '@/lib/security/sanitize';
+import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import {
   fetchLeetCodeDailyChallenge,
   fetchLeetCodeQuestionBySlug,
@@ -19,6 +20,10 @@ export const dynamic = 'force-dynamic';
 export async function GET(req: NextRequest) {
   if (!verifyAdminRequest(req)) {
     return NextResponse.json({ error: 'Unauthorized admin access.' }, { status: 401 });
+  }
+  const ip = getClientIp(req);
+  if (!checkRateLimit(`admin-dsa-get-${ip}`, 30, 60 * 1000).allowed) {
+    return NextResponse.json({ error: 'Rate limit exceeded.' }, { status: 429 });
   }
 
   try {
@@ -55,6 +60,11 @@ export async function POST(req: NextRequest) {
 
   if (!verifyCsrfOrigin(req)) {
     return NextResponse.json({ error: 'Cross-site request rejected.' }, { status: 403 });
+  }
+
+  const ip = getClientIp(req);
+  if (!checkRateLimit(`admin-dsa-post-${ip}`, 20, 60 * 1000).allowed) {
+    return NextResponse.json({ error: 'Rate limit exceeded.' }, { status: 429 });
   }
 
   try {

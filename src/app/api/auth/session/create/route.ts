@@ -3,6 +3,7 @@ import { createSessionToken, setSessionCookie } from '@/lib/security/session-man
 import { verifyCsrfOrigin, sanitizeEmail, sanitizeText } from '@/lib/security/sanitize';
 import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import { verifyAdminRequest } from '@/lib/security/admin-auth';
+import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -49,6 +50,30 @@ export async function POST(req: NextRequest) {
         );
       }
       cleanRole = 'admin';
+    } else {
+      // When Supabase is configured, verify the caller has a real authenticated Supabase user
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const isSupabaseLive = Boolean(supabaseUrl && !supabaseUrl.includes('placeholder'));
+      if (isSupabaseLive) {
+        const supabase = await createClient();
+        const {
+          data: { user },
+        } = await supabase.auth.getUser();
+        if (!user || user.id !== cleanUserId) {
+          return NextResponse.json(
+            {
+              error: 'Unauthorized: Valid Supabase authentication is required to issue a student session.',
+              code: 'UNAUTHORIZED_SESSION_CREATE',
+            },
+            { status: 401 }
+          );
+        }
+      } else if (process.env.NODE_ENV === 'production' && process.env.ALLOW_LOCAL_AUTH_FALLBACK !== 'true') {
+        return NextResponse.json(
+          { error: 'Authentication provider is not configured in production.' },
+          { status: 503 }
+        );
+      }
     }
 
     const { token, payload } = createSessionToken({

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
 import { verifyAdminRequest } from '@/lib/security/admin-auth';
+import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
@@ -9,6 +10,10 @@ export async function GET(req: NextRequest) {
   try {
     if (!verifyAdminRequest(req)) {
       return NextResponse.json({ error: 'Unauthorized.' }, { status: 401 });
+    }
+    const ip = getClientIp(req);
+    if (!checkRateLimit(`admin-migration-sql-${ip}`, 20, 60 * 1000).allowed) {
+      return NextResponse.json({ error: 'Rate limit exceeded.' }, { status: 429 });
     }
 
     const { searchParams } = new URL(req.url);
