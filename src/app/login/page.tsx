@@ -40,7 +40,7 @@ function LoginForm() {
           : '';
 
   // Mode: Sign In vs Sign Up
-  const [isSignUp, setIsSignUp] = useState(false);
+  const [isSignUp, setIsSignUp] = useState(() => searchParams.get('mode') === 'signup');
   const [isSupabaseLive, setIsSupabaseLive] = useState(false);
 
   // Email / Password state

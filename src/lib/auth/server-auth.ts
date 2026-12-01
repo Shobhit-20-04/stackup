@@ -18,7 +18,6 @@ export interface AuthVerificationResult {
  * 1. Cryptographically signed HttpOnly session cookie (stackup_session_meta)
  * 2. Authorization Bearer header if supplied by API clients
  * 3. Authenticated Supabase session if Supabase is actively configured
- * 4. Client session cookie (sb-demo-user), strictly verifying it is NOT a demo/guest token
  */
 function getCookieValue(req: Request | NextRequest, name: string): string | undefined {
   if ('cookies' in req && typeof (req as NextRequest).cookies?.get === 'function') {
@@ -103,29 +102,6 @@ export async function authenticateUserRequest(req: Request | NextRequest): Promi
       }
     } catch {
       // Supabase verification failed or bypassed
-    }
-  }
-
-  // 4. Check client user cookie (sb-demo-user)
-  const userCookie = getCookieValue(req, 'sb-demo-user');
-  if (userCookie) {
-    try {
-      const parsed: UserSession = JSON.parse(decodeURIComponent(userCookie));
-      // Strictly reject fake demo/guest accounts
-      if (
-        parsed &&
-        parsed.id &&
-        !parsed.isDemo &&
-        parsed.id !== 'student-demo' &&
-        parsed.email !== 'guest@stackup.xyz'
-      ) {
-        return {
-          authenticated: true,
-          user: parsed,
-        };
-      }
-    } catch {
-      // Invalid cookie format
     }
   }
 

@@ -77,26 +77,8 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  // Verify authenticated session cookie format safely (reject default guest/demo accounts)
-  const demoCookie = request.cookies.get('sb-demo-user');
+  // Trust only verified server-managed session tokens or live Supabase Auth
   let hasUser = sessionValid;
-  if (!hasUser && demoCookie?.value) {
-    try {
-      const parsed = JSON.parse(decodeURIComponent(demoCookie.value));
-      if (
-        parsed &&
-        typeof parsed.id === 'string' &&
-        typeof parsed.email === 'string' &&
-        !parsed.isDemo &&
-        parsed.id !== 'student-demo' &&
-        parsed.email !== 'guest@stackup.xyz'
-      ) {
-        hasUser = true;
-      }
-    } catch {
-      hasUser = false;
-    }
-  }
 
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;

@@ -63,7 +63,7 @@ export default function Navbar() {
 
     const supabase = createClient();
     try {
-      const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      const { data: authListener } = supabase.auth.onAuthStateChange((event, session) => {
         if (session?.user) {
           setUser({
             id: session.user.id,
@@ -71,6 +71,8 @@ export default function Navbar() {
             full_name: session.user.user_metadata?.full_name || session.user.email?.split('@')[0],
             avatar_url: session.user.user_metadata?.avatar_url,
           });
+        } else if (event === 'SIGNED_OUT') {
+          setUser(null);
         }
       });
 
@@ -118,6 +120,8 @@ export default function Navbar() {
         if (now - lastTildeTime < 450) {
           e.preventDefault();
           router.push('/admin');
+          lastTildeTime = 0;
+        } else {
           lastTildeTime = now;
         }
       }

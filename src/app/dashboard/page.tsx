@@ -39,7 +39,9 @@ export default function StudentWorkspaceDashboard() {
   const [solvedIds] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
-      const storedSolved = localStorage.getItem('stackup_dsa_solved_ids');
+      const storedSolved =
+        localStorage.getItem('stackup_solved_dsa') ||
+        localStorage.getItem('stackup_dsa_solved_ids');
       return storedSolved ? JSON.parse(storedSolved) : [];
     } catch {
       return [];
@@ -356,7 +358,7 @@ export default function StudentWorkspaceDashboard() {
                 Micro-DSA: Two Sum Pattern
               </h3>
               <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
-                Re-implement Two Sum using a Hash Map to reinforce $O(N)$ lookup mechanics without hints.
+                Re-implement Two Sum using a Hash Map to reinforce O(N) lookup mechanics without hints.
               </p>
               <div className="pt-2 flex items-center justify-between text-xs">
                 <span className="text-slate-400 font-medium">~12 minutes</span>

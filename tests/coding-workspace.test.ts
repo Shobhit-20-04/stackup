@@ -395,6 +395,24 @@ describe('Coding Workspace - Server-Side Mandatory Authentication Enforcement', 
     expect(result.user).toBeUndefined();
   });
 
+  it('rejects forged unsigned sb-demo-user cookies even when isDemo is false', async () => {
+    const forgedPayload = JSON.stringify({
+      id: 'victim-user-123',
+      email: 'victim@stackup.xyz',
+      isDemo: false,
+    });
+    const req = new NextRequest('http://localhost:3000/api/dsa/execute', {
+      method: 'POST',
+      headers: {
+        cookie: `sb-demo-user=${encodeURIComponent(forgedPayload)}`,
+      },
+      body: JSON.stringify({ code: 'print(1)', language: 'python' }),
+    });
+    const result = await authenticateUserRequest(req);
+    expect(result.authenticated).toBe(false);
+    expect(result.user).toBeUndefined();
+  });
+
   it('authorizes requests with valid signed session cookie token', async () => {
     const { token: signedToken } = createSessionToken({
       userId: 'usr-verified-coder',

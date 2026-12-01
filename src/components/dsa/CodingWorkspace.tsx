@@ -2403,35 +2403,36 @@ export default function CodingWorkspace({
                       {testCases.map((tc, idx) => {
                         const isActive = idx === activeTestCaseIndex;
                         return (
-                          <div key={tc.id || idx} className="flex items-center shrink-0">
+                          <div
+                            key={tc.id || idx}
+                            className={`flex items-center shrink-0 rounded-md border transition-colors ${
+                              isActive
+                                ? isDark
+                                  ? 'bg-[#172133] border-[#2B3B59] text-[#38BDF8] shadow-xs'
+                                  : 'bg-white border-slate-300 text-[#044E62] font-semibold shadow-xs'
+                                : isDark
+                                ? 'bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
+                                : 'bg-transparent border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                            }`}
+                          >
                             <button
                               type="button"
                               onClick={() => setActiveTestCaseIndex(idx)}
-                              className={`px-3 py-1 rounded-md text-xs font-medium border flex items-center space-x-1.5 transition-colors cursor-pointer ${
-                                isActive
-                                  ? isDark
-                                    ? 'bg-[#172133] border-[#2B3B59] text-[#38BDF8] shadow-xs'
-                                    : 'bg-white border-slate-300 text-[#044E62] font-semibold shadow-xs'
-                                  : isDark
-                                  ? 'bg-transparent border-transparent text-slate-400 hover:text-slate-200 hover:bg-slate-800/40'
-                                  : 'bg-transparent border-transparent text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                              }`}
+                              className="px-3 py-1 text-xs font-medium cursor-pointer"
                             >
-                              <span>{tc.name}</span>
-                              {tc.isCustom && (
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleRemoveTestCase(idx);
-                                  }}
-                                  className="text-slate-500 hover:text-rose-400 ml-1 cursor-pointer"
-                                  title="Delete custom test case"
-                                >
-                                  <Trash2 className="w-2.5 h-2.5" />
-                                </button>
-                              )}
+                              {tc.name}
                             </button>
+                            {tc.isCustom && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveTestCase(idx)}
+                                className="pr-2 py-1 text-slate-500 hover:text-rose-400 cursor-pointer"
+                                title="Delete custom test case"
+                                aria-label={`Delete ${tc.name}`}
+                              >
+                                <Trash2 className="w-2.5 h-2.5" />
+                              </button>
+                            )}
                           </div>
                         );
                       })}

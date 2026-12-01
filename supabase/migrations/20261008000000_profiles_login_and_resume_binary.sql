@@ -1,5 +1,20 @@
 -- Migration: Add email, last_sign_in_at to profiles, and file_data to uploaded_resumes
 
+CREATE TABLE IF NOT EXISTS public.uploaded_resumes (
+    id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+    filename text NOT NULL,
+    file_size bigint,
+    mime_type text,
+    resume_text text,
+    ats_score integer DEFAULT 0,
+    user_id uuid,
+    user_email text,
+    ip_address text,
+    file_data text,
+    analysis jsonb,
+    created_at timestamptz DEFAULT now() NOT NULL
+);
+
 ALTER TABLE public.uploaded_resumes ADD COLUMN IF NOT EXISTS file_data text;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS email text;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS last_sign_in_at timestamptz;

@@ -114,14 +114,9 @@ export function verifyAdminPassword(candidate: string, storedHashOrPlaintext?: s
     return verifySingleTarget(candidate, storedHashOrPlaintext);
   }
 
-  // 2. Check active configured environment hash/passcode
+  // 2. Check active configured environment hash/passcode (falls back to default only when none is set)
   const activeHash = getAdminPasswordHash();
   if (activeHash && verifySingleTarget(candidate, activeHash)) {
-    return true;
-  }
-
-  // 3. Fallback: Check canonical default admin password hash
-  if (DEFAULT_ADMIN_PASSWORD_HASH && verifySingleTarget(candidate, DEFAULT_ADMIN_PASSWORD_HASH)) {
     return true;
   }
 

@@ -46,9 +46,30 @@ export async function GET(request: Request) {
 
         const forwardedHost = request.headers.get('x-forwarded-host');
         const isLocalEnv = process.env.NODE_ENV === 'development';
+        const appUrlHost = (() => {
+          try {
+            return process.env.NEXT_PUBLIC_APP_URL ? new URL(process.env.NEXT_PUBLIC_APP_URL).host : null;
+          } catch {
+            return null;
+          }
+        })();
+        const originHost = (() => {
+          try {
+            return new URL(origin).host;
+          } catch {
+            return null;
+          }
+        })();
+        const isAllowedForwardedHost = Boolean(
+          forwardedHost &&
+            /^[a-z0-9.-]+(?::\d+)?$/i.test(forwardedHost) &&
+            (forwardedHost === originHost ||
+              forwardedHost === appUrlHost ||
+              forwardedHost.endsWith('.vercel.app'))
+        );
         const targetUrl = isLocalEnv
           ? `${origin}${next}`
-          : forwardedHost
+          : isAllowedForwardedHost
             ? `https://${forwardedHost}${next}`
             : `${origin}${next}`;
 

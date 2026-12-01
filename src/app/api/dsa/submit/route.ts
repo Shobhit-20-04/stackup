@@ -4,6 +4,8 @@ import { executeBatchInJudge0 } from '@/lib/services/judge/judge0';
 import { wrapCodeWithDriver, compareOutputs } from '@/lib/services/judge/adapters';
 import { checkRateLimit, validateCodeSubmission } from '@/lib/services/judge/security';
 import { authenticateUserRequest } from '@/lib/auth/server-auth';
+import { verifyCsrfOrigin } from '@/lib/security/sanitize';
+import { getClientIp } from '@/lib/services/rate-limit';
 import type { SupportedLanguage, ExecutionResult, JudgeVerdict, SubmitResponse } from '@/lib/services/judge/types';
 
 export const runtime = 'nodejs';
@@ -11,6 +13,10 @@ export const dynamic = 'force-dynamic';
 
 export async function POST(req: NextRequest) {
   try {
+    if (!verifyCsrfOrigin(req)) {
+      return NextResponse.json({ success: false, error: 'Cross-site request rejected.' }, { status: 403 });
+    }
+
     // 1. Mandatory Server-Side Authentication Enforcement
     // Unauthenticated callers are strictly blocked with HTTP 401
     const auth = await authenticateUserRequest(req);
@@ -26,7 +32,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Submission Rate Limiting (8 submits per minute per IP)
-    const ip = req.headers.get('x-forwarded-for') || '127.0.0.1';
+    const ip = getClientIp(req);
     if (!checkRateLimit(`submit_${ip}`, 8, 60)) {
       return NextResponse.json(
         { success: false, error: 'Submission rate limit reached. Please wait a few seconds before submitting again.' },

@@ -36,7 +36,9 @@ export default function ProblemOfTheDayPage() {
   const [solvedIds] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
     try {
-      const stored = localStorage.getItem('stackup_dsa_solved_ids');
+      const stored =
+        localStorage.getItem('stackup_solved_dsa') ||
+        localStorage.getItem('stackup_dsa_solved_ids');
       return stored ? JSON.parse(stored) : [];
     } catch {
       return [];

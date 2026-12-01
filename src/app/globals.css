@@ -60,6 +60,7 @@
   --background: #0E1719;
   --foreground: #F5F2EB;
   --foreground-muted: #9CB2B0;
+  --foreground-subtle: #7A9492;
   --surface-card: #142225;
   --surface-card-elevated: #1B2E32;
   --surface-sunken: #0A1113;
@@ -93,6 +94,7 @@ html.dark:not([data-theme="lavender"]):not([data-theme="obsidian"]),
   --background: #0E1719;
   --foreground: #F5F2EB;
   --foreground-muted: #9CB2B0;
+  --foreground-subtle: #7A9492;
   --surface-card: #142225;
   --surface-card-elevated: #1B2E32;
   --surface-sunken: #0A1113;
@@ -132,6 +134,7 @@ html.light {
   --background: #F5F2EB;
   --foreground: #242C2A;
   --foreground-muted: #6B736F;
+  --foreground-subtle: #5A625E;
   --surface-card: #FFFFFF;
   --surface-card-elevated: #FAF8F5;
   --surface-sunken: #EAE5DC;
@@ -170,6 +173,7 @@ html[data-theme="obsidian"] {
   --background: #171210;
   --foreground: #F8F3F0;
   --foreground-muted: #C0B4AE;
+  --foreground-subtle: #9E918B;
   --surface-card: #251C18;
   --surface-card-elevated: #332722;
   --surface-sunken: #110D0B;
