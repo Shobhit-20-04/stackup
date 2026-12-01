@@ -682,9 +682,30 @@ Diagnosed via StackUp: https://stackup-zeta.vercel.app/resume-checker`;
           </div>
         ) : !result ? (
           /* Two-Column Diagnostic Workbench */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* Left Column: Configuration & Document Input */}
-            <div className="lg:col-span-7 space-y-6">
+          <div className="space-y-5">
+            <section
+              aria-label="How This Evaluator Works and Privacy"
+              className="p-4 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] flex flex-col sm:flex-row sm:items-start gap-3"
+            >
+              <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono font-semibold bg-[var(--brand-primary)]/10 text-[var(--brand-primary)] shrink-0 mt-0.5">
+                ATS &amp; Privacy
+              </span>
+              <div className="text-xs text-[var(--foreground-muted)] leading-relaxed space-y-1">
+                <p className="font-semibold text-[var(--foreground)]">
+                  How this evaluator works:
+                </p>
+                <p>
+                  This tool checks structured resume readability, section completeness, role-keyword alignment, and measurable impact signals. Automated scores are guidance only — human recruiters review resumes directly, and no ATS score guarantees an interview.
+                </p>
+                <p>
+                  Privacy: Your uploaded resume text is analyzed for your current session and is not shared with third parties or published.
+                </p>
+              </div>
+            </section>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+              {/* Left Column: Configuration & Document Input */}
+              <div className="lg:col-span-7 space-y-6">
             {/* 1. Target Role & Experience Level Config */}
             <div className="p-5 sm:p-6 rounded-lg border border-[var(--border-subtle)] bg-[var(--surface-card)] space-y-5">
               <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
@@ -961,6 +982,7 @@ Diagnosed via StackUp: https://stackup-zeta.vercel.app/resume-checker`;
               </div>
               </div>
             </div>
+          </div>
           </div>
         ) : (
           /* Scorecard Result View */

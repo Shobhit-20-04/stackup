@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { CURRICULUM_DATA } from '../src/lib/data/curriculum';
 import { PRACTICAL_PROJECTS } from '../src/lib/data/projects';
 import { TECHNICAL_GLOSSARY } from '../src/lib/data/glossary';
+import { sanitizeUrl } from '../src/lib/security/sanitize';
 
 describe('Beginner-First Curriculum Transformation Suite', () => {
 
@@ -103,7 +104,18 @@ describe('Beginner-First Curriculum Transformation Suite', () => {
         expect(project.rubric.length).toBeGreaterThanOrEqual(3);
         expect(project.techChoices.frontend).toBeDefined();
         expect(project.techChoices.deployment).toBeDefined();
+        expect(project.prerequisites.length).toBeGreaterThanOrEqual(1);
+        expect(project.rubric.reduce((sum, r) => sum + Number.parseInt(r.weight, 10), 0)).toBe(100);
       }
+    });
+
+    it('validates GitHub and deployment submission URLs safely', () => {
+      expect(sanitizeUrl('https://github.com/octocat/Hello-World', ['github.com'])).toBe(
+        'https://github.com/octocat/Hello-World'
+      );
+      expect(sanitizeUrl('https://evil.example.com/repo', ['github.com'])).toBeNull();
+      expect(sanitizeUrl('javascript:alert(1)')).toBeNull();
+      expect(sanitizeUrl('https://stackup-demo.vercel.app')).toBe('https://stackup-demo.vercel.app/');
     });
   });
 
