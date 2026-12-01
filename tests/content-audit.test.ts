@@ -249,5 +249,26 @@ describe('Comprehensive Educational Content Audit', () => {
       console.log(`  Q1: ${pair.q1}`);
       console.log(`  Q2: ${pair.q2}`);
     });
+    expect(duplicatePairs.length).toBe(0);
+  });
+
+  it('verifies zero duplicate topic IDs and valid question answer bounds & explanations across all 235 topics', () => {
+    const seenIds = new Set<string>();
+    Object.values(CURRICULUM_DATA).forEach((section) => {
+      section.categories.forEach((cat) => {
+        cat.topics.forEach((topic) => {
+          expect(seenIds.has(topic.id)).toBe(false);
+          seenIds.add(topic.id);
+          expect(topic.notesMarkdown.trim().length).toBeGreaterThanOrEqual(1000);
+          expect(topic.questions.length).toBeGreaterThanOrEqual(1);
+          topic.questions.forEach((q) => {
+            expect(q.options.length).toBeGreaterThanOrEqual(2);
+            expect(q.correct_option).toBeGreaterThanOrEqual(0);
+            expect(q.correct_option).toBeLessThan(q.options.length);
+            expect(q.explanation.trim().length).toBeGreaterThan(10);
+          });
+        });
+      });
+    });
   });
 });

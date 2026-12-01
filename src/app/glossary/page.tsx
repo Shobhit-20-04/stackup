@@ -170,12 +170,22 @@ export default function GlossaryPage() {
 
                 {/* Footer: Related Terms & Lesson Link */}
                 <div className="pt-4 mt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center space-x-1 text-[11px] text-[var(--foreground-muted)]">
+                  <div className="flex flex-wrap items-center gap-1 text-[11px] text-[var(--foreground-muted)]">
                     <span className="font-semibold text-[10px] uppercase">Related:</span>
                     {entry.relatedTerms.map((rt) => (
-                      <span key={rt} className="px-1.5 py-0.5 rounded bg-[var(--surface-sunken)] text-[10px] font-medium">
+                      <button
+                        key={rt}
+                        type="button"
+                        onClick={() => {
+                          setSelectedCategory('All');
+                          setSearchQuery(rt);
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="px-2 py-0.5 rounded bg-[var(--surface-sunken)] hover:bg-[var(--brand-primary)]/15 hover:text-[var(--brand-primary)] text-[10px] font-medium transition-colors cursor-pointer"
+                        title={`Search glossary for ${rt}`}
+                      >
                         {rt}
-                      </span>
+                      </button>
                     ))}
                   </div>
 

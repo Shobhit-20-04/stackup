@@ -74,4 +74,32 @@ describe('Real Progress & Metrics Validation', () => {
     // Case 5: Broken streak (active 3 days ago, but not yesterday or today)
     expect(calculateStreak(['2026-10-02'], today)).toBe(0);
   });
+
+  it('distinguishes not_started, reviewed, needs_revision, completed, and mastered without treating reading as mastery', async () => {
+    const { getTopicLearningStatus } = await import('../src/lib/services/progress');
+
+    expect(getTopicLearningStatus('t-1', [], []).status).toBe('not_started');
+    expect(getTopicLearningStatus('t-1', [], ['t-1']).status).toBe('reviewed');
+    expect(
+      getTopicLearningStatus(
+        't-1',
+        [{ id: 'a-1', topicId: 't-1', topicTitle: 'T1', sectionSlug: 'core-cs', score: 2, total: 5, percentage: 40, attemptedAt: '2026-11-30T00:00:00Z' }],
+        ['t-1']
+      ).status
+    ).toBe('needs_revision');
+    expect(
+      getTopicLearningStatus(
+        't-1',
+        [{ id: 'a-2', topicId: 't-1', topicTitle: 'T1', sectionSlug: 'core-cs', score: 4, total: 5, percentage: 80, attemptedAt: '2026-11-30T00:00:00Z' }],
+        []
+      ).status
+    ).toBe('completed');
+    expect(
+      getTopicLearningStatus(
+        't-1',
+        [{ id: 'a-3', topicId: 't-1', topicTitle: 'T1', sectionSlug: 'core-cs', score: 5, total: 5, percentage: 100, attemptedAt: '2026-11-30T00:00:00Z' }],
+        ['t-1']
+      ).status
+    ).toBe('mastered');
+  });
 });

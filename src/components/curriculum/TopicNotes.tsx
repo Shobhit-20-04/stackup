@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import type { Topic } from '@/lib/data/curriculum';
 import { getCurrentUser, getFastCachedUser, type UserSession } from '@/lib/auth/session';
-import { getReadTopicIds, toggleTopicReadStatus } from '@/lib/services/progress';
+import { getReadTopicIds, toggleTopicReadStatus, getTopicLearningStatus } from '@/lib/services/progress';
 
 interface TopicNotesProps {
   topic: Topic;
@@ -162,6 +162,16 @@ export default function TopicNotes({
     setCompletedOverrides((prev) => ({ ...prev, [topic.id]: nextState }));
   };
 
+  // Interactive Quick Knowledge Check state (active recall inside the lesson)
+  const [quickCheckSelected, setQuickCheckSelected] = useState<number | null>(null);
+  const [prevTopicIdForCheck, setPrevTopicIdForCheck] = useState(topic.id);
+  if (prevTopicIdForCheck !== topic.id) {
+    setPrevTopicIdForCheck(topic.id);
+    setQuickCheckSelected(null);
+  }
+
+  const learningStatus = getTopicLearningStatus(topic.id);
+
   // For unauthenticated users, strictly restrict to teaser overview (~500 chars)
   const isLocked = !currentUser;
   const displayedMarkdown = useMemo(() => {
@@ -208,12 +218,12 @@ export default function TopicNotes({
           {isCompleted ? (
             <>
               <Check className="w-3.5 h-3.5" />
-              <span>Completed</span>
+              <span>Notes Read</span>
             </>
           ) : (
             <>
               <CheckCircle2 className="w-3.5 h-3.5 text-slate-400" />
-              <span>Mark as Read</span>
+              <span>Mark Notes Read</span>
             </>
           )}
         </button>
@@ -240,6 +250,19 @@ export default function TopicNotes({
               {topic.difficulty}
             </span>
           )}
+
+          {/* Evidence-Based Learning Status Badge */}
+          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-semibold border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-[var(--color-text-secondary)]">
+            {learningStatus.status === 'mastered'
+              ? `Mastered (${learningStatus.bestScore}%)`
+              : learningStatus.status === 'completed'
+              ? `Quiz Passed (${learningStatus.bestScore}%)`
+              : learningStatus.status === 'needs_revision'
+              ? `Needs Revision (${learningStatus.bestScore}%)`
+              : isCompleted
+              ? 'Notes Reviewed'
+              : 'Not Started'}
+          </span>
         </div>
 
         <h1 className="text-2xl sm:text-4xl font-extrabold text-[var(--color-text-primary)] tracking-tight leading-tight">
@@ -426,6 +449,66 @@ export default function TopicNotes({
             </div>
           </div>
         )}
+
+        {/* Interactive Quick Knowledge Check (Active Recall inside Lesson) */}
+        {!isLocked && topic.questions.length > 0 && (() => {
+          const sampleQ = topic.questions[0];
+          const isAnswered = quickCheckSelected !== null;
+          const isCorrect = quickCheckSelected === sampleQ.correct_option;
+          return (
+            <div className="mt-10 p-5 sm:p-6 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                  Quick Active Recall Check
+                </span>
+                <button
+                  type="button"
+                  onClick={onStartQuiz}
+                  className="text-xs font-bold text-[var(--color-primary)] hover:underline cursor-pointer"
+                >
+                  Open Full {topic.questions.length}-Question Quiz &rarr;
+                </button>
+              </div>
+              <p className="text-sm font-semibold text-[var(--color-text-primary)] leading-relaxed">
+                {sampleQ.question}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {sampleQ.options.map((opt, idx) => {
+                  const isThis = quickCheckSelected === idx;
+                  const isAnswer = idx === sampleQ.correct_option;
+                  return (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => setQuickCheckSelected(idx)}
+                      className={`p-3 rounded-lg border text-left text-xs transition-all cursor-pointer ${
+                        isAnswered
+                          ? isAnswer
+                            ? 'border-emerald-500 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold'
+                            : isThis
+                            ? 'border-rose-500 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                            : 'border-[var(--border-subtle)] text-[var(--color-text-secondary)] opacity-70'
+                          : 'border-[var(--border-subtle)] hover:border-[var(--color-primary)] text-[var(--color-text-primary)] bg-[var(--surface-sunken)]/40'
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+              {isAnswered && (
+                <div className={`p-3 rounded-lg text-xs leading-relaxed border ${
+                  isCorrect
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-200'
+                    : 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200'
+                }`}>
+                  <strong>{isCorrect ? 'Correct: ' : 'Not quite: '}</strong>
+                  {sampleQ.explanation}
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Curated External Resources (Verified Free Benchmark References) */}
         {!isLocked && topic.externalResources && topic.externalResources.length > 0 && (

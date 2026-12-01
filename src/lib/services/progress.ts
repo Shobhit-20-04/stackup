@@ -186,6 +186,43 @@ export function toggleTopicReadStatus(topicId: string): boolean {
   }
 }
 
+export type TopicLearningStatus =
+  | 'not_started'
+  | 'reviewed'
+  | 'needs_revision'
+  | 'completed'
+  | 'mastered';
+
+/**
+ * Computes an honest, evidence-based learning status for a topic.
+ * Viewing/marking notes as read alone NEVER grants 'completed' or 'mastered'.
+ */
+export function getTopicLearningStatus(
+  topicId: string,
+  attempts: StoredAttempt[] = getLocalQuizAttempts(),
+  readIds: string[] = getReadTopicIds()
+): { status: TopicLearningStatus; bestScore: number | null; attemptsCount: number } {
+  const topicAttempts = attempts.filter((a) => a.topicId === topicId);
+  const isRead = readIds.includes(topicId);
+
+  if (topicAttempts.length === 0) {
+    return {
+      status: isRead ? 'reviewed' : 'not_started',
+      bestScore: null,
+      attemptsCount: 0,
+    };
+  }
+
+  const bestScore = Math.max(...topicAttempts.map((a) => a.percentage));
+  if (isRead && bestScore >= 85) {
+    return { status: 'mastered', bestScore, attemptsCount: topicAttempts.length };
+  }
+  if (bestScore >= 70) {
+    return { status: 'completed', bestScore, attemptsCount: topicAttempts.length };
+  }
+  return { status: 'needs_revision', bestScore, attemptsCount: topicAttempts.length };
+}
+
 export function getSectionMetrics(sectionSlug: string): SectionMetrics {
   const total = SECTION_TOTAL_ITEMS[sectionSlug] || 10;
   if (typeof window === 'undefined') {
