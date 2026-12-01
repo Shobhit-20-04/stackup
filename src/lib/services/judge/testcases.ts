@@ -111,6 +111,26 @@ const CURATED_JUDGING_SUITES: Record<string, Array<{ input: string; output: stri
     { input: 'coins = [1], amount = 1', output: '1' },
     { input: 'coins = [1], amount = 2', output: '2' },
   ],
+  'dsa-26': [ // Longest Increasing Subsequence
+    { input: 'nums = [0,1,0,3,2,3]', output: '4' },
+    { input: 'nums = [7,7,7,7,7,7,7]', output: '1' },
+  ],
+  'dsa-27': [ // Word Break
+    { input: 's = "applepenapple", wordDict = ["apple","pen"]', output: 'true' },
+    { input: 's = "catsandog", wordDict = ["cats","dog","sand","and","cat"]', output: 'false' },
+  ],
+  'dsa-28': [ // Valid Parentheses
+    { input: 's = "([{}])"', output: 'true' },
+    { input: 's = "]"', output: 'false' },
+  ],
+  'dsa-29': [ // Daily Temperatures
+    { input: 'temperatures = [30,40,50,60]', output: '[1,1,1,0]' },
+    { input: 'temperatures = [30,60,90]', output: '[1,1,0]' },
+  ],
+  'dsa-30': [ // Kth Largest Element in an Array
+    { input: 'nums = [1], k = 1', output: '1' },
+    { input: 'nums = [-1,2,0], k = 2', output: '0' },
+  ],
 };
 
 export function getProblemById(id: string): DsaProblem | undefined {

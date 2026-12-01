@@ -487,4 +487,14 @@ describe('Coding Workspace - Server-Side Mandatory Authentication Enforcement', 
     expect(cached?.verdict).toBe('Accepted');
     expect(cached?.executionTimeMs).toBe(45);
   });
+
+  it('provides official hidden judging suites for expanded problems dsa-26 through dsa-30', async () => {
+    const { hasOfficialJudgingSuite, getJudgingTestCases } = await import('@/lib/services/judge/testcases');
+    for (const id of ['dsa-26', 'dsa-27', 'dsa-28', 'dsa-29', 'dsa-30']) {
+      expect(hasOfficialJudgingSuite(id)).toBe(true);
+      const cases = getJudgingTestCases(id);
+      const hidden = cases.filter((c) => c.isHidden);
+      expect(hidden.length).toBeGreaterThanOrEqual(2);
+    }
+  });
 });

@@ -32,7 +32,7 @@ import {
   X
 } from 'lucide-react';
 import { DSA_PROBLEMS, DSA_CATEGORIES, TOP_DSA_COMPANIES, getProblemOfTheDay, type DsaProblem } from '@/lib/data/dsa';
-import { setLocalSectionProgress } from '@/lib/services/progress';
+import { setLocalSectionProgress, getSolvedDsaIds, saveSolvedDsaIds } from '@/lib/services/progress';
 import { getCurrentUser, getFastCachedUser, type UserSession } from '@/lib/auth/session';
 import CodingWorkspace from '@/components/dsa/CodingWorkspace';
 
@@ -173,15 +173,10 @@ function DsaHubContent() {
     }
   });
 
-  // Solved problem IDs persisted in localStorage (lazy initializer for SSR & React 19)
+  // Solved problem IDs persisted in unified localStorage (migrates legacy keys automatically)
   const [solvedIds, setSolvedIds] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
-    try {
-      const stored = localStorage.getItem('stackup_solved_dsa');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
+    return getSolvedDsaIds();
   });
 
   const isPotdSolvedToday = solvedIds.includes(potd.id);
@@ -222,13 +217,7 @@ function DsaHubContent() {
       }
     }
 
-    try {
-      localStorage.setItem('stackup_solved_dsa', JSON.stringify(nextSolved));
-      const percentage = Math.round((nextSolved.length / DSA_PROBLEMS.length) * 100);
-      setLocalSectionProgress('dsa', percentage);
-    } catch {
-      // ignore
-    }
+    saveSolvedDsaIds(nextSolved);
   };
 
   const handleResetProgress = () => {
@@ -236,6 +225,8 @@ function DsaHubContent() {
       setSolvedIds([]);
       try {
         localStorage.removeItem('stackup_solved_dsa');
+        localStorage.removeItem('stackup_dsa_solved_ids');
+        localStorage.removeItem('dsa_solved_ids');
         setLocalSectionProgress('dsa', 0);
       } catch {
         // ignore

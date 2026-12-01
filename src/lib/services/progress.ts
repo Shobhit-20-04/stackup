@@ -156,6 +156,43 @@ export interface SectionMetrics {
   total: number;
 }
 
+export function getSolvedDsaIds(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    const merged = new Set<string>();
+    for (const key of ['stackup_solved_dsa', 'stackup_dsa_solved_ids', 'dsa_solved_ids']) {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          parsed.forEach((id) => {
+            if (typeof id === 'string' && id.trim()) merged.add(id.trim());
+          });
+        }
+      }
+    }
+    const result = Array.from(merged);
+    if (result.length > 0 && !localStorage.getItem('stackup_solved_dsa')) {
+      localStorage.setItem('stackup_solved_dsa', JSON.stringify(result));
+    }
+    return result;
+  } catch {
+    return [];
+  }
+}
+
+export function saveSolvedDsaIds(ids: string[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const unique = Array.from(new Set(ids));
+    localStorage.setItem('stackup_solved_dsa', JSON.stringify(unique));
+    const percentage = Math.round((unique.length / DSA_PROBLEMS.length) * 100);
+    setLocalSectionProgress('dsa', percentage);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function getReadTopicIds(): string[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -231,8 +268,7 @@ export function getSectionMetrics(sectionSlug: string): SectionMetrics {
 
   if (sectionSlug === 'dsa') {
     try {
-      const stored = localStorage.getItem('stackup_solved_dsa');
-      const solvedIds: string[] = stored ? JSON.parse(stored) : [];
+      const solvedIds = getSolvedDsaIds();
       const completed = solvedIds.length;
       const percent = Math.min(100, Math.round((completed / total) * 100));
       return { percent, completed, total };

@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { getCurrentUser, type UserSession } from '@/lib/auth/session';
 import { getProblemOfTheDay, DSA_PROBLEMS, type DsaProblem } from '@/lib/data/dsa';
-import { getLocalQuizAttempts, type StoredAttempt } from '@/lib/services/progress';
+import { getLocalQuizAttempts, getSolvedDsaIds, type StoredAttempt } from '@/lib/services/progress';
 
 export default function StudentWorkspaceDashboard() {
   const [user, setUser] = useState<UserSession | null>(null);
@@ -38,14 +38,7 @@ export default function StudentWorkspaceDashboard() {
 
   const [solvedIds] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
-    try {
-      const storedSolved =
-        localStorage.getItem('stackup_solved_dsa') ||
-        localStorage.getItem('stackup_dsa_solved_ids');
-      return storedSolved ? JSON.parse(storedSolved) : [];
-    } catch {
-      return [];
-    }
+    return getSolvedDsaIds();
   });
 
   const [lastDsaId] = useState<string | null>(() => {

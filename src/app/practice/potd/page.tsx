@@ -16,6 +16,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { getProblemOfTheDay, DSA_PROBLEMS, type DsaProblem } from '@/lib/data/dsa';
+import { getSolvedDsaIds } from '@/lib/services/progress';
 import { getSocraticNudges } from '@/components/dsa/CodingWorkspace';
 
 function getKolkataDateKey(date: Date = new Date()): string {
@@ -35,14 +36,7 @@ export default function ProblemOfTheDayPage() {
   const [currentProblem, setCurrentProblem] = useState<DsaProblem>(() => getProblemOfTheDay());
   const [solvedIds] = useState<string[]>(() => {
     if (typeof window === 'undefined') return [];
-    try {
-      const stored =
-        localStorage.getItem('stackup_solved_dsa') ||
-        localStorage.getItem('stackup_dsa_solved_ids');
-      return stored ? JSON.parse(stored) : [];
-    } catch {
-      return [];
-    }
+    return getSolvedDsaIds();
   });
   const [streak] = useState<number>(() => {
     if (typeof window === 'undefined') return 0;

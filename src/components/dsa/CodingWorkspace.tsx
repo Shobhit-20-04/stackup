@@ -299,13 +299,13 @@ export default function CodingWorkspace({
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Tab views
-  const [leftTab, setLeftTab] = useState<'description' | 'editorial' | 'solutions' | 'submissions' | 'hints'>('description');
+  const [leftTab, setLeftTab] = useState<'description' | 'editorial' | 'solutions' | 'hints'>('description');
   const [revealedHints, setRevealedHints] = useState<{ tier1: boolean; tier2: boolean; tier3: boolean }>({
     tier1: false,
     tier2: false,
     tier3: false,
   });
-  const [bottomTab, setBottomTab] = useState<'testcases' | 'results' | 'console' | 'submission'>('testcases');
+  const [bottomTab, setBottomTab] = useState<'testcases' | 'results' | 'submission'>('testcases');
   const [mobileTab, setMobileTab] = useState<'problem' | 'editor' | 'results'>('editor');
 
   // Bottom Console collapsed state
