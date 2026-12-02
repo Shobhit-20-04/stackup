@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { SESSION_CONFIG, type SessionPolicyConfig } from './session-config';
 import { timingSafeCompare } from './admin-auth';
+import { getSupabaseServiceClient } from '@/lib/supabase/service-admin';
 
 export interface SessionPayload {
   sid: string;
@@ -58,28 +59,34 @@ function cleanupRevocations(): void {
 let processEphemeralSessionSecret: string | null = null;
 
 /**
- * Returns the secret key used for HMAC signing of session tokens.
- * Uses configured environment secrets or a secure process-level high-entropy key.
+ * Returns the dedicated secret key used for HMAC signing of session tokens.
+ * Prefers SESSION_SIGNING_SECRET (for rotation & key separation) before legacy fallbacks.
  */
 function getSigningSecret(): string {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) return process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (process.env.SESSION_SIGNING_SECRET) return process.env.SESSION_SIGNING_SECRET;
   if (process.env.ADMIN_PASSCODE) return process.env.ADMIN_PASSCODE;
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) return process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!processEphemeralSessionSecret) {
     processEphemeralSessionSecret = crypto.randomBytes(32).toString('hex');
   }
   return processEphemeralSessionSecret;
 }
 
+function getVerificationSecrets(): string[] {
+  const primary = getSigningSecret();
+  const prev = (process.env.SESSION_SIGNING_SECRET_PREVIOUS || '').trim();
+  return prev && prev !== primary ? [primary, prev] : [primary];
+}
+
 /**
  * Computes HMAC-SHA256 signature for session payload string.
  */
-function computeHmac(data: string): string {
-  const secret = getSigningSecret();
+function computeHmac(data: string, secret: string = getSigningSecret()): string {
   return crypto.createHmac('sha256', secret).update(data).digest('hex');
 }
 
 /**
- * Checks whether a given session ID has been revoked (logged out).
+ * Checks whether a given session ID has been revoked (logged out) in local memory.
  */
 export function isSessionRevoked(sid: string): boolean {
   cleanupRevocations();
@@ -87,12 +94,34 @@ export function isSessionRevoked(sid: string): boolean {
 }
 
 /**
- * Revokes a session by its session ID or token, preventing further use.
+ * Checks whether a given session ID has been revoked across serverless instances (Supabase + memory).
  */
-export function invalidateSession(tokenOrSid: string): void {
-  if (!tokenOrSid) return;
-  cleanupRevocations();
+export async function isSessionRevokedPersistent(sid: string): Promise<boolean> {
+  if (isSessionRevoked(sid)) return true;
+  const supabase = getSupabaseServiceClient();
+  if (!supabase) return false;
+  try {
+    const { data, error } = await supabase
+      .from('revoked_sessions')
+      .select('sid')
+      .eq('sid', sid)
+      .gt('expires_at', new Date().toISOString())
+      .maybeSingle();
+    if (!error && data) {
+      revokedSessionsMap.set(sid, {
+        sid,
+        revokedAt: Date.now(),
+        expiresAt: Date.now() + SESSION_CONFIG.rememberMeLifetimeMs,
+      });
+      return true;
+    }
+  } catch {
+    // Fallback to local memory status
+  }
+  return false;
+}
 
+function extractSidFromToken(tokenOrSid: string): string {
   let sid = tokenOrSid;
   if (tokenOrSid.includes('.')) {
     try {
@@ -107,13 +136,43 @@ export function invalidateSession(tokenOrSid: string): void {
       // fallback to tokenOrSid
     }
   }
+  return sid;
+}
 
+/**
+ * Revokes a session by its session ID or token, preventing further use.
+ */
+export function invalidateSession(tokenOrSid: string): void {
+  if (!tokenOrSid) return;
+  cleanupRevocations();
+  const sid = extractSidFromToken(tokenOrSid);
   const now = Date.now();
   revokedSessionsMap.set(sid, {
     sid,
     revokedAt: now,
     expiresAt: now + SESSION_CONFIG.rememberMeLifetimeMs,
   });
+}
+
+/**
+ * Persistently revokes a session across all serverless instances via Supabase.
+ */
+export async function invalidateSessionPersistent(tokenOrSid: string): Promise<void> {
+  invalidateSession(tokenOrSid);
+  if (!tokenOrSid) return;
+  const sid = extractSidFromToken(tokenOrSid);
+  const supabase = getSupabaseServiceClient();
+  if (!supabase) return;
+  try {
+    const expiresAt = new Date(Date.now() + SESSION_CONFIG.rememberMeLifetimeMs).toISOString();
+    await supabase.from('revoked_sessions').upsert({
+      sid,
+      revoked_at: new Date().toISOString(),
+      expires_at: expiresAt,
+    });
+  } catch {
+    // Best-effort persistent revocation; local revocation already recorded
+  }
 }
 
 /**
@@ -178,8 +237,10 @@ export function validateSessionToken(
   }
 
   const [payloadPart, sigPart] = parts;
-  const expectedSig = computeHmac(payloadPart);
-  if (!timingSafeCompare(sigPart, expectedSig)) {
+  const isValidSignature = getVerificationSecrets().some((secret) =>
+    timingSafeCompare(sigPart, computeHmac(payloadPart, secret))
+  );
+  if (!isValidSignature) {
     return { valid: false, reason: 'invalid_signature' };
   }
 
@@ -222,6 +283,22 @@ export function validateSessionToken(
     remainingAbsoluteMs,
     shouldWarn,
   };
+}
+
+/**
+ * Async session validation that also verifies persistent cross-instance revocation.
+ */
+export async function validateSessionTokenPersistent(
+  token: string | null | undefined,
+  now: number = Date.now(),
+  config: SessionPolicyConfig = SESSION_CONFIG
+): Promise<SessionValidationResult> {
+  const result = validateSessionToken(token, now, config);
+  if (!result.valid || !result.payload) return result;
+  if (await isSessionRevokedPersistent(result.payload.sid)) {
+    return { valid: false, reason: 'logged_out' };
+  }
+  return result;
 }
 
 /**

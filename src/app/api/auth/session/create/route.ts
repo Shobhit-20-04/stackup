@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createSessionToken, setSessionCookie } from '@/lib/security/session-manager';
 import { verifyCsrfOrigin, sanitizeEmail, sanitizeText } from '@/lib/security/sanitize';
-import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
+import { checkSharedRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import { verifyAdminRequest } from '@/lib/security/admin-auth';
 import { createClient } from '@/lib/supabase/server';
 
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
     }
 
     const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(`session-create-${ip}`, 20, 60 * 1000);
+    const rateCheck = await checkSharedRateLimit(`session-create-${ip}`, 20, 60 * 1000);
     if (!rateCheck.allowed) {
       return NextResponse.json({ error: 'Too many session requests.' }, { status: 429 });
     }
@@ -28,17 +28,16 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const { userId, email, role, rememberMe } = body;
 
-    const cleanUserId = sanitizeText(userId, 64);
-    const cleanEmail = sanitizeEmail(email) || 'user@stackup.xyz';
+    let cleanUserId = sanitizeText(userId, 64);
+    let cleanEmail = sanitizeEmail(email) || 'user@stackup.xyz';
     const isRememberMe = Boolean(rememberMe);
-
-    if (!cleanUserId) {
-      return NextResponse.json({ error: 'A valid userId is required.' }, { status: 400 });
-    }
 
     // Strict Role Separation: Reject unauthorized callers claiming role: 'admin'
     let cleanRole: 'student' | 'admin' = 'student';
     if (role === 'admin') {
+      if (!cleanUserId) {
+        return NextResponse.json({ error: 'A valid userId is required.' }, { status: 400 });
+      }
       const isAuthorizedAdmin = verifyAdminRequest(req);
       if (!isAuthorizedAdmin) {
         return NextResponse.json(
@@ -51,15 +50,17 @@ export async function POST(req: NextRequest) {
       }
       cleanRole = 'admin';
     } else {
-      // When Supabase is configured, verify the caller has a real authenticated Supabase user
+      // When Supabase is configured, verify the caller's Supabase identity server-side (cookie or Bearer JWT)
       const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
       const isSupabaseLive = Boolean(supabaseUrl && !supabaseUrl.includes('placeholder'));
       if (isSupabaseLive) {
         const supabase = await createClient();
+        const authHeader = req.headers.get('authorization') || '';
+        const bearerJwt = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
         const {
           data: { user },
-        } = await supabase.auth.getUser();
-        if (!user || user.id !== cleanUserId) {
+        } = bearerJwt ? await supabase.auth.getUser(bearerJwt) : await supabase.auth.getUser();
+        if (!user || (cleanUserId && user.id !== cleanUserId)) {
           return NextResponse.json(
             {
               error: 'Unauthorized: Valid Supabase authentication is required to issue a student session.',
@@ -68,11 +69,19 @@ export async function POST(req: NextRequest) {
             { status: 401 }
           );
         }
-      } else if (process.env.NODE_ENV === 'production' && process.env.ALLOW_LOCAL_AUTH_FALLBACK !== 'true') {
-        return NextResponse.json(
-          { error: 'Authentication provider is not configured in production.' },
-          { status: 503 }
-        );
+        // Always bind session to verified server-side identity, never trusting browser-supplied email
+        cleanUserId = user.id;
+        cleanEmail = user.email || cleanEmail;
+      } else {
+        if (process.env.NODE_ENV === 'production') {
+          return NextResponse.json(
+            { error: 'Authentication provider is not configured in production.' },
+            { status: 503 }
+          );
+        }
+        if (!cleanUserId) {
+          return NextResponse.json({ error: 'A valid userId is required.' }, { status: 400 });
+        }
       }
     }
 

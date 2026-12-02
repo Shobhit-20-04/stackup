@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
+import { checkSharedRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import { sanitizeEmail, verifyCsrfOrigin, maskEmail } from '@/lib/security/sanitize';
 import { 
   isEligibleAdminEmail, 
-  createResetVerificationCode 
+  createResetVerificationCodePersistent 
 } from '@/lib/security/admin-reset-store';
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 
@@ -17,9 +17,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Cross-site request rejected.' }, { status: 403 });
     }
 
-    // 2. Rate Limiting (3 reset requests per 15 min per IP)
+    // 2. Shared Rate Limiting (3 reset requests per 15 min per IP)
     const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(`admin-reset-req-${ip}`, 3, 15 * 60 * 1000);
+    const rateCheck = await checkSharedRateLimit(`admin-reset-req-${ip}`, 3, 15 * 60 * 1000);
     if (!rateCheck.allowed) {
       return NextResponse.json(
         {
@@ -49,8 +49,8 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 4. Generate Cryptographic 6-Digit Code
-    const { code, expiresAt } = createResetVerificationCode(cleanEmail, ip);
+    // 4. Generate Cryptographic 6-Digit Code (persisted across serverless instances)
+    const { code, expiresAt } = await createResetVerificationCodePersistent(cleanEmail, ip);
 
     // 5. Attempt Email Delivery through configured providers
     let emailDispatched = false;

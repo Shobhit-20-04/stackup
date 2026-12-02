@@ -7,6 +7,7 @@ import {
   hashAdminPassword,
   setActiveAdminPasswordHash,
 } from './admin-auth';
+import { getSupabaseServiceClient } from '@/lib/supabase/service-admin';
 
 interface ResetRecord {
   hashedCode: string;
@@ -65,19 +66,12 @@ export function createResetVerificationCode(email: string, ip: string): { code: 
 }
 
 /**
- * Returns explicitly configured administrative emergency recovery code(s) from
- * environment variables (`ADMIN_RECOVERY_CODE`). Hardcoded deterministic codes
- * are intentionally disallowed.
+ * Static/deterministic emergency recovery codes are intentionally disallowed.
+ * Always returns an empty array; recovery relies on single-use cryptographic codes.
  */
 export function getAdminEmergencyCodes(_email: string): string[] {
   void _email;
-  const codes: string[] = [];
-
-  if (process.env.ADMIN_RECOVERY_CODE && process.env.ADMIN_RECOVERY_CODE.trim().length >= 6) {
-    codes.push(process.env.ADMIN_RECOVERY_CODE.trim());
-  }
-
-  return codes;
+  return [];
 }
 
 /**
@@ -94,15 +88,6 @@ export function verifyAndConsumeCode(
   }
 
   const cleanCandidate = candidateCode.trim();
-
-  // 1. Check administrative emergency codes (guarantees cross-instance serverless verification on Vercel)
-  const emergencyCodes = getAdminEmergencyCodes(email);
-  for (const ec of emergencyCodes) {
-    if (timingSafeCompare(cleanCandidate, ec)) {
-      return { success: true };
-    }
-  }
-
   const key = email.trim().toLowerCase();
   const record = resetStore.get(key);
 
@@ -151,6 +136,119 @@ export function verifyAndConsumeCode(
   record.used = true;
   resetStore.delete(key);
   return { success: true };
+}
+
+/**
+ * Creates a cryptographically random, single-use 6-digit reset code persisted
+ * to Supabase (`admin_reset_tokens`) so it works across serverless instances.
+ */
+export async function createResetVerificationCodePersistent(
+  email: string,
+  ip: string
+): Promise<{ code: string; expiresAt: number }> {
+  const { code, expiresAt } = createResetVerificationCode(email, ip);
+  const hashedCode = crypto.createHash('sha256').update(code).digest('hex');
+  const supabase = getSupabaseServiceClient();
+  if (supabase) {
+    try {
+      await supabase.from('admin_reset_tokens').upsert({
+        email: email.trim().toLowerCase(),
+        hashed_code: hashedCode,
+        expires_at: new Date(expiresAt).toISOString(),
+        used: false,
+        attempts: 0,
+        ip,
+        created_at: new Date().toISOString(),
+      });
+    } catch {
+      // Fallback to in-memory record if table not yet migrated
+    }
+  }
+  return { code, expiresAt };
+}
+
+/**
+ * Atomically verifies and consumes a single-use admin reset code across serverless instances.
+ */
+export async function verifyAndConsumeCodePersistent(
+  email: string,
+  candidateCode: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!candidateCode || typeof candidateCode !== 'string') {
+    return { success: false, error: 'Please enter the 6-digit verification code.' };
+  }
+
+  const supabase = getSupabaseServiceClient();
+  if (supabase) {
+    const key = email.trim().toLowerCase();
+    try {
+      const { data: row, error } = await supabase
+        .from('admin_reset_tokens')
+        .select('email, hashed_code, expires_at, used, attempts')
+        .eq('email', key)
+        .maybeSingle();
+
+      if (!error && row) {
+        if (row.used) {
+          return {
+            success: false,
+            error: 'This verification code has already been used. Please request a new one.',
+          };
+        }
+        if (new Date(row.expires_at).getTime() < Date.now()) {
+          await supabase.from('admin_reset_tokens').delete().eq('email', key);
+          return {
+            success: false,
+            error: 'The verification code has expired. Codes are valid for 15 minutes. Please request a new one.',
+          };
+        }
+
+        const candidateHash = crypto.createHash('sha256').update(candidateCode.trim()).digest('hex');
+        const isMatch = timingSafeCompare(candidateHash, row.hashed_code);
+
+        if (!isMatch) {
+          const nextAttempts = (row.attempts || 0) + 1;
+          if (nextAttempts >= 5) {
+            await supabase.from('admin_reset_tokens').delete().eq('email', key);
+            return {
+              success: false,
+              error: 'Too many incorrect attempts. This verification code has been revoked for security. Please request a new code.',
+            };
+          }
+          await supabase
+            .from('admin_reset_tokens')
+            .update({ attempts: nextAttempts })
+            .eq('email', key);
+          const remaining = 5 - nextAttempts;
+          return {
+            success: false,
+            error: `Invalid verification code. Please check your code and try again. (${remaining} ${remaining === 1 ? 'attempt' : 'attempts'} remaining)`,
+          };
+        }
+
+        // Atomic single-use redemption: only succeeds if used=false
+        const { data: consumed } = await supabase
+          .from('admin_reset_tokens')
+          .update({ used: true })
+          .eq('email', key)
+          .eq('used', false)
+          .select('email');
+
+        if (!consumed || consumed.length === 0) {
+          return {
+            success: false,
+            error: 'This verification code has already been used. Please request a new one.',
+          };
+        }
+        resetStore.delete(key);
+        return { success: true };
+      }
+    } catch {
+      // Fall back to in-memory store if admin_reset_tokens table is not yet migrated
+    }
+  }
+
+  return verifyAndConsumeCode(email, candidateCode);
 }
 
 /**

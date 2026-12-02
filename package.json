@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit --incremental false",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "admin:reset": "node scripts/reset-admin-passcode.js"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.4",
     "@types/pdf-parse": "^1.1.5",

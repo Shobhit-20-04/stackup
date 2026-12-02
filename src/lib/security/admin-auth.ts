@@ -29,10 +29,10 @@ export function getAdminPasswordHash(): string {
     return process.env.ADMIN_PASSWORD_HASH;
   }
   if (process.env.ADMIN_PASSCODE) {
-    if (process.env.ADMIN_PASSCODE.startsWith('scrypt:')) {
-      return process.env.ADMIN_PASSCODE;
-    }
     return process.env.ADMIN_PASSCODE;
+  }
+  if (process.env.NODE_ENV === 'production') {
+    return '';
   }
   return DEFAULT_ADMIN_PASSWORD_HASH;
 }
@@ -150,8 +150,9 @@ let processEphemeralAdminSecret: string | null = null;
  * Generates an HMAC secret derived from server environment or a secure process-level ephemeral key.
  */
 function getSigningSecret(): string {
-  if (process.env.SUPABASE_SERVICE_ROLE_KEY) return process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (process.env.SESSION_SIGNING_SECRET) return process.env.SESSION_SIGNING_SECRET;
   if (process.env.ADMIN_PASSWORD_HASH) return process.env.ADMIN_PASSWORD_HASH;
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY) return process.env.SUPABASE_SERVICE_ROLE_KEY;
   if (!processEphemeralAdminSecret) {
     processEphemeralAdminSecret = crypto.randomBytes(32).toString('hex');
   }

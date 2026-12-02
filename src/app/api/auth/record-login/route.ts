@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { recordLoginAudit } from '@/lib/services/login-audit';
-import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
+import { checkSharedRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import { sanitizeEmail, sanitizeText, verifyCsrfOrigin } from '@/lib/security/sanitize';
-import { createSessionToken, setSessionCookie } from '@/lib/security/session-manager';
 import { createClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -15,9 +14,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Cross-site request rejected.' }, { status: 403 });
     }
 
-    // 2. Rate Limiting (15 audits / min per IP)
+    // 2. Shared Rate Limiting (15 audits / min per IP)
     const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(`login-audit-${ip}`, 15, 60 * 1000);
+    const rateCheck = await checkSharedRateLimit(`login-audit-${ip}`, 15, 60 * 1000);
     if (!rateCheck.allowed) {
       return NextResponse.json({ error: 'Rate limit exceeded.' }, { status: 429 });
     }
@@ -39,7 +38,7 @@ export async function POST(req: NextRequest) {
       ? userId
       : null;
 
-    // When Supabase is live, verify caller identity server-side before recording/issuing session
+    // When Supabase is live, verify caller identity server-side before recording login audit
     let verifiedEmail = cleanEmail;
     let verifiedUid = cleanUserId;
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -54,7 +53,7 @@ export async function POST(req: NextRequest) {
       }
       verifiedUid = user.id;
       verifiedEmail = user.email || cleanEmail;
-    } else if (process.env.NODE_ENV === 'production' && process.env.ALLOW_LOCAL_AUTH_FALLBACK !== 'true') {
+    } else if (process.env.NODE_ENV === 'production') {
       return NextResponse.json({ error: 'Authentication provider is not configured.' }, { status: 503 });
     }
 
@@ -67,18 +66,8 @@ export async function POST(req: NextRequest) {
       userAgent: cleanUserAgent,
     });
 
-    const isRememberMe = Boolean(body?.rememberMe);
-    const effectiveUid = verifiedUid || `usr-${Date.now()}`;
-    const { token } = createSessionToken({
-      userId: effectiveUid,
-      email: verifiedEmail,
-      role: 'student',
-      rememberMe: isRememberMe,
-    });
-
-    const res = NextResponse.json({ success: true, logId: recorded.id });
-    setSessionCookie(res, token, isRememberMe);
-    return res;
+    // Audit endpoint never mints session cookies independently
+    return NextResponse.json({ success: true, logId: recorded.id });
   } catch (err: unknown) {
     console.error('Failed to record login audit:', err);
     return NextResponse.json({ error: 'Failed to record login audit due to an unexpected server error.' }, { status: 500 });

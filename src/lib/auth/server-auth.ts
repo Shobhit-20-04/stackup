@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { SESSION_CONFIG } from '@/lib/security/session-config';
-import { validateSessionToken } from '@/lib/security/session-manager';
+import { validateSessionTokenPersistent } from '@/lib/security/session-manager';
 import { createClient } from '@/lib/supabase/server';
 import type { UserSession } from './session';
 
@@ -32,7 +32,7 @@ export async function authenticateUserRequest(req: Request | NextRequest): Promi
   // 1. Check cryptographically signed session token cookie
   const sessionToken = getCookieValue(req, SESSION_CONFIG.cookieName);
   if (sessionToken) {
-    const validation = validateSessionToken(sessionToken);
+    const validation = await validateSessionTokenPersistent(sessionToken);
     if (validation.valid && validation.payload) {
       // Exclude legacy demo/guest IDs
       if (
@@ -57,7 +57,7 @@ export async function authenticateUserRequest(req: Request | NextRequest): Promi
   const authHeader = req.headers.get('authorization') || '';
   if (authHeader.startsWith('Bearer ')) {
     const bearerToken = authHeader.slice(7).trim();
-    const validation = validateSessionToken(bearerToken);
+    const validation = await validateSessionTokenPersistent(bearerToken);
     if (validation.valid && validation.payload) {
       if (
         validation.payload.userId !== 'student-demo' &&

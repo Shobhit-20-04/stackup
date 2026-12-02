@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getProblemById, getSampleTestCases } from '@/lib/services/judge/testcases';
 import { executeBatchInJudge0, type BatchItemInput } from '@/lib/services/judge/judge0';
 import { wrapCodeWithDriver, compareOutputs } from '@/lib/services/judge/adapters';
-import { checkRateLimit, validateCodeSubmission } from '@/lib/services/judge/security';
+import { validateCodeSubmission } from '@/lib/services/judge/security';
 import { authenticateUserRequest } from '@/lib/auth/server-auth';
 import { verifyCsrfOrigin } from '@/lib/security/sanitize';
-import { getClientIp } from '@/lib/services/rate-limit';
+import { checkSharedRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import type { SupportedLanguage, ExecutionResult, JudgeVerdict } from '@/lib/services/judge/types';
 
 export const runtime = 'nodejs';
@@ -31,9 +31,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. IP-based Rate Limiting (12 executions per minute)
+    // 2. Shared IP/User Rate Limiting (12 executions per minute)
     const ip = getClientIp(req);
-    if (!checkRateLimit(`dsa_exec_${ip}`, 12, 60)) {
+    const rateCheck = await checkSharedRateLimit(`dsa_exec_${ip}`, 12, 60 * 1000);
+    if (!rateCheck.allowed) {
       return NextResponse.json(
         { success: false, error: 'Rate limit exceeded. Please wait a few seconds before executing code again.' },
         { status: 429 }

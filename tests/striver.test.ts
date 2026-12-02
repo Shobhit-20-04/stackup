@@ -202,7 +202,7 @@ describe('Striver SDE Sheet & Recovery Regression Suite', () => {
       expect(attemptAfterLockout.success).toBe(false);
     });
 
-    it('rejects legacy hardcoded emergency codes and honors ADMIN_RECOVERY_CODE env only', () => {
+    it('rejects legacy hardcoded and static ADMIN_RECOVERY_CODE bypasses', () => {
       const prevCode = process.env.ADMIN_RECOVERY_CODE;
       delete process.env.ADMIN_RECOVERY_CODE;
 
@@ -212,8 +212,8 @@ describe('Striver SDE Sheet & Recovery Regression Suite', () => {
 
       process.env.ADMIN_RECOVERY_CODE = '739204';
       const codes = getAdminEmergencyCodes('shobhitagrawal2004@gmail.com');
-      expect(codes).toEqual(['739204']);
-      expect(verifyAndConsumeCode('shobhitagrawal2004@gmail.com', '739204').success).toBe(true);
+      expect(codes).toEqual([]);
+      expect(verifyAndConsumeCode('shobhitagrawal2004@gmail.com', '739204').success).toBe(false);
 
       if (prevCode !== undefined) {
         process.env.ADMIN_RECOVERY_CODE = prevCode;

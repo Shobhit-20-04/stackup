@@ -308,21 +308,70 @@ describe('Security: Privilege Escalation & Role Authorization Defense', () => {
     expect(json.code).toBe('FORBIDDEN_PRIVILEGE_ESCALATION');
   });
 
-  it('permits student session creation with sanitized student role in local fallback mode', async () => {
+  it('blocks unauthenticated student session creation in production even without Supabase URL', async () => {
     const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevEnv = process.env.NODE_ENV;
+    const prevFallback = process.env.ALLOW_LOCAL_AUTH_FALLBACK;
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    (process.env as Record<string, string | undefined>).NODE_ENV = 'production';
+    process.env.ALLOW_LOCAL_AUTH_FALLBACK = 'true';
+
     const { POST } = await import('@/app/api/auth/session/create/route');
     const req = new NextRequest('http://localhost:3000/api/auth/session/create', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', host: 'localhost:3000' },
-      body: JSON.stringify({ userId: 'student-42', role: 'student', email: 'alex@example.com' }),
+      body: JSON.stringify({ userId: 'attacker-42', role: 'student', email: 'attacker@example.com' }),
+    });
+    const res = await POST(req);
+    expect(res.status).toBe(503);
+
+    if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+    (process.env as Record<string, string | undefined>).NODE_ENV = prevEnv;
+    if (prevFallback !== undefined) process.env.ALLOW_LOCAL_AUTH_FALLBACK = prevFallback;
+    else delete process.env.ALLOW_LOCAL_AUTH_FALLBACK;
+  });
+
+  it('ensures /api/auth/record-login never mints a session cookie', async () => {
+    const prevUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const { POST } = await import('@/app/api/auth/record-login/route');
+    const req = new NextRequest('http://localhost:3000/api/auth/record-login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', host: 'localhost:3000' },
+      body: JSON.stringify({ email: 'student@example.com', authMethod: 'Email & Password' }),
     });
     const res = await POST(req);
     expect(res.status).toBe(200);
-    const json = await res.json();
-    expect(json.session.role).toBe('student');
-    expect(json.session.userId).toBe('student-42');
+    const setCookie = res.headers.get('set-cookie') || '';
+    expect(setCookie).not.toContain('stackup_session_meta');
+
     if (prevUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevUrl;
+  });
+
+  it('supports zero-downtime SESSION_SIGNING_SECRET rotation and user-isolated Judge0 cache keys', async () => {
+    const { createSessionToken, validateSessionToken } = await import('@/lib/security/session-manager');
+    const { getExecutionCacheKey } = await import('@/lib/services/judge/judge0');
+    const { getAdminEmergencyCodes } = await import('@/lib/security/admin-reset-store');
+
+    const prevSecret = process.env.SESSION_SIGNING_SECRET;
+    const prevPrevious = process.env.SESSION_SIGNING_SECRET_PREVIOUS;
+
+    process.env.SESSION_SIGNING_SECRET = 'old-secret-key-0001';
+    const { token } = createSessionToken({ userId: 'usr-rot-1', email: 'rot@example.com' });
+
+    process.env.SESSION_SIGNING_SECRET = 'new-secret-key-0002';
+    process.env.SESSION_SIGNING_SECRET_PREVIOUS = 'old-secret-key-0001';
+    expect(validateSessionToken(token).valid).toBe(true);
+
+    if (prevSecret !== undefined) process.env.SESSION_SIGNING_SECRET = prevSecret;
+    else delete process.env.SESSION_SIGNING_SECRET;
+    if (prevPrevious !== undefined) process.env.SESSION_SIGNING_SECRET_PREVIOUS = prevPrevious;
+    else delete process.env.SESSION_SIGNING_SECRET_PREVIOUS;
+
+    expect(getExecutionCacheKey('python', 'print(1)', '', 'user-a')).not.toBe(
+      getExecutionCacheKey('python', 'print(1)', '', 'user-b')
+    );
+    expect(getAdminEmergencyCodes('shobhitagrawal2004@gmail.com')).toEqual([]);
   });
 
   it('rejects cross-site CSRF POSTs to /api/dsa/execute and /api/dsa/submit', async () => {

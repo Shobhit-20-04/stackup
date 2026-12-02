@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getProblemById, getJudgingTestCases, hasOfficialJudgingSuite } from '@/lib/services/judge/testcases';
 import { executeBatchInJudge0 } from '@/lib/services/judge/judge0';
 import { wrapCodeWithDriver, compareOutputs } from '@/lib/services/judge/adapters';
-import { checkRateLimit, validateCodeSubmission } from '@/lib/services/judge/security';
+import { validateCodeSubmission } from '@/lib/services/judge/security';
 import { authenticateUserRequest } from '@/lib/auth/server-auth';
 import { verifyCsrfOrigin } from '@/lib/security/sanitize';
-import { getClientIp } from '@/lib/services/rate-limit';
+import { checkSharedRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import type { SupportedLanguage, ExecutionResult, JudgeVerdict, SubmitResponse } from '@/lib/services/judge/types';
 
 export const runtime = 'nodejs';
@@ -31,9 +31,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // 2. Submission Rate Limiting (8 submits per minute per IP)
+    // 2. Shared Submission Rate Limiting (8 submits per minute per IP)
     const ip = getClientIp(req);
-    if (!checkRateLimit(`submit_${ip}`, 8, 60)) {
+    const rateCheck = await checkSharedRateLimit(`submit_${ip}`, 8, 60 * 1000);
+    if (!rateCheck.allowed) {
       return NextResponse.json(
         { success: false, error: 'Submission rate limit reached. Please wait a few seconds before submitting again.' },
         { status: 429 }

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SESSION_CONFIG } from '@/lib/security/session-config';
-import { invalidateSession, clearSessionCookies } from '@/lib/security/session-manager';
+import { invalidateSessionPersistent, clearSessionCookies } from '@/lib/security/session-manager';
 import { verifyCsrfOrigin } from '@/lib/security/sanitize';
 
 export const runtime = 'nodejs';
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest) {
 
     const token = req.cookies.get(SESSION_CONFIG.cookieName)?.value;
     if (token) {
-      invalidateSession(token);
+      await invalidateSessionPersistent(token);
     }
 
     const res = NextResponse.json({

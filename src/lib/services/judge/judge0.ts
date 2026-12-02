@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { SUPPORTED_LANGUAGES, type SupportedLanguage, type JudgeVerdict } from './types';
 import { SECURITY_LIMITS } from './security';
 
@@ -78,17 +79,26 @@ const EXECUTION_CACHE = new Map<string, CacheEntry>();
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes TTL
 const MAX_CACHE_ENTRIES = 300;
 
-export function getExecutionCacheKey(language: string, sourceCode: string, stdin: string): string {
-  let hash = 0;
-  const str = `${language}:::${sourceCode}:::${stdin}`;
-  for (let i = 0; i < str.length; i++) {
-    hash = (Math.imul(31, hash) + str.charCodeAt(i)) | 0;
-  }
-  return `${language}:${hash}`;
+export function getExecutionCacheKey(
+  language: string,
+  sourceCode: string,
+  stdin: string,
+  scopeKey = 'anon'
+): string {
+  const digest = crypto
+    .createHash('sha256')
+    .update(`${scopeKey}:::${language}:::${sourceCode}:::${stdin}`)
+    .digest('hex');
+  return `${language}:${scopeKey}:${digest}`;
 }
 
-export function getCachedExecution(language: string, sourceCode: string, stdin: string): JudgeExecutionOutput | null {
-  const key = getExecutionCacheKey(language, sourceCode, stdin);
+export function getCachedExecution(
+  language: string,
+  sourceCode: string,
+  stdin: string,
+  scopeKey = 'anon'
+): JudgeExecutionOutput | null {
+  const key = getExecutionCacheKey(language, sourceCode, stdin, scopeKey);
   const entry = EXECUTION_CACHE.get(key);
   if (!entry) return null;
   if (Date.now() - entry.timestamp > CACHE_TTL_MS) {
@@ -98,12 +108,18 @@ export function getCachedExecution(language: string, sourceCode: string, stdin: 
   return entry.output;
 }
 
-export function setCachedExecution(language: string, sourceCode: string, stdin: string, output: JudgeExecutionOutput): void {
+export function setCachedExecution(
+  language: string,
+  sourceCode: string,
+  stdin: string,
+  output: JudgeExecutionOutput,
+  scopeKey = 'anon'
+): void {
   if (EXECUTION_CACHE.size >= MAX_CACHE_ENTRIES) {
     const oldestKey = EXECUTION_CACHE.keys().next().value;
     if (oldestKey) EXECUTION_CACHE.delete(oldestKey);
   }
-  const key = getExecutionCacheKey(language, sourceCode, stdin);
+  const key = getExecutionCacheKey(language, sourceCode, stdin, scopeKey);
   EXECUTION_CACHE.set(key, { output, timestamp: Date.now() });
 }
 

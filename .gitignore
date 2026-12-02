@@ -56,3 +56,5 @@ STACKUP_CONTEXT_PACK.zip
 STACKUP_PROJECT_SUMMARY.txt
 GEMINI.md
 AGENTS.md
+test-results/
+playwright-report/

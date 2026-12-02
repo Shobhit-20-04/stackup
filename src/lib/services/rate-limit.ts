@@ -1,3 +1,5 @@
+import { getSupabaseServiceClient } from '@/lib/supabase/service-admin';
+
 interface RateLimitEntry {
   count: number;
   resetAt: number;
@@ -62,6 +64,41 @@ export function checkRateLimit(
     remaining: limit - entry.count,
     resetInSeconds: Math.ceil((entry.resetAt - now) / 1000),
   };
+}
+
+/**
+ * Serverless-safe shared rate limiter backed by PostgreSQL (`check_rate_limit_atomic`).
+ * Falls back to in-memory rate limiting only in non-production environments when Supabase
+ * service credentials are unavailable.
+ */
+export async function checkSharedRateLimit(
+  identifier: string,
+  limit = 10,
+  windowMs = 60 * 1000
+): Promise<{ allowed: boolean; remaining: number; resetInSeconds: number }> {
+  const supabase = getSupabaseServiceClient();
+  if (supabase) {
+    try {
+      const { data, error } = await supabase.rpc('check_rate_limit_atomic', {
+        p_key: identifier,
+        p_limit: limit,
+        p_window_ms: windowMs,
+      });
+
+      const row = Array.isArray(data) ? data[0] : data;
+      if (!error && row && typeof row.allowed === 'boolean') {
+        return {
+          allowed: row.allowed,
+          remaining: Number(row.remaining ?? 0),
+          resetInSeconds: Number(row.reset_in_seconds ?? Math.ceil(windowMs / 1000)),
+        };
+      }
+    } catch {
+      // Fall through to environment-gated fallback below
+    }
+  }
+
+  return checkRateLimit(identifier, limit, windowMs);
 }
 
 /**

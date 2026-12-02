@@ -208,7 +208,7 @@ describe('Admin Password Recovery & Single-Use Verification Codes', () => {
     expect(correctAfterRevocation.success).toBe(false);
   });
 
-  it('13. rejects hardcoded deterministic codes and supports explicit ADMIN_RECOVERY_CODE env', () => {
+  it('13. rejects hardcoded deterministic and static ADMIN_RECOVERY_CODE bypasses', () => {
     const prevRecovery = process.env.ADMIN_RECOVERY_CODE;
     delete process.env.ADMIN_RECOVERY_CODE;
 
@@ -217,8 +217,8 @@ describe('Admin Password Recovery & Single-Use Verification Codes', () => {
 
     process.env.ADMIN_RECOVERY_CODE = '924618';
     const emergencyCodes = getAdminEmergencyCodes(VERIFIED_ADMIN_EMAIL);
-    expect(emergencyCodes).toEqual(['924618']);
-    expect(verifyAndConsumeCode(VERIFIED_ADMIN_EMAIL, '924618').success).toBe(true);
+    expect(emergencyCodes).toEqual([]);
+    expect(verifyAndConsumeCode(VERIFIED_ADMIN_EMAIL, '924618').success).toBe(false);
 
     if (prevRecovery !== undefined) {
       process.env.ADMIN_RECOVERY_CODE = prevRecovery;

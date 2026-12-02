@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { checkRateLimit, getClientIp } from '@/lib/services/rate-limit';
+import { checkSharedRateLimit, getClientIp } from '@/lib/services/rate-limit';
 import { sanitizeEmail, verifyCsrfOrigin } from '@/lib/security/sanitize';
 import { 
   isEligibleAdminEmail, 
-  verifyAndConsumeCode, 
+  verifyAndConsumeCodePersistent, 
   persistAdminPasscodeToEnv 
 } from '@/lib/security/admin-reset-store';
 import { setAdminSessionCookie } from '@/lib/security/admin-auth';
@@ -23,9 +23,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Cross-site request rejected.' }, { status: 403 });
     }
 
-    // 2. Rate Limiting (5 verification attempts per 15 min per IP)
+    // 2. Shared Rate Limiting (5 verification attempts per 15 min per IP)
     const ip = getClientIp(req);
-    const rateCheck = checkRateLimit(`admin-reset-ver-${ip}`, 5, 15 * 60 * 1000);
+    const rateCheck = await checkSharedRateLimit(`admin-reset-ver-${ip}`, 5, 15 * 60 * 1000);
     if (!rateCheck.allowed) {
       return NextResponse.json(
         {
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         );
       }
 
-      const verification = verifyAndConsumeCode(cleanEmail, code);
+      const verification = await verifyAndConsumeCodePersistent(cleanEmail, code);
       if (verification.success) {
         isIdentityVerified = true;
       } else {
