@@ -56,6 +56,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
   productionBrowserSourceMaps: false,
+  images: {
+    formats: ['image/avif', 'image/webp'],
+  },
   serverExternalPackages: ['pdf-parse', 'mammoth'],
   outputFileTracingIncludes: {
     '/api/**/*': ['./data/**/*'],
@@ -63,7 +66,13 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: 'security',
-    optimizePackageImports: ['lucide-react', 'recharts'],
+    optimizePackageImports: [
+      'lucide-react',
+      'recharts',
+      'react-markdown',
+      'remark-gfm',
+      '@monaco-editor/react',
+    ],
   },
   async redirects() {
     return [

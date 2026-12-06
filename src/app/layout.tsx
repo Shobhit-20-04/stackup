@@ -60,7 +60,6 @@ export default function RootLayout({
         <meta name="color-scheme" content="light dark" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
-        <link rel="preconnect" href="https://ce.judge0.com" />
         <link rel="dns-prefetch" href="https://ce.judge0.com" />
         <script
           dangerouslySetInnerHTML={{

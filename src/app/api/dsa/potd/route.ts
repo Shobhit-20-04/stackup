@@ -53,15 +53,22 @@ export async function GET(request: NextRequest) {
     const matched = custom.find((p) => p.scheduledForDate === effectiveDateKey);
     const problem = matched || getProblemOfTheDay(targetDate);
 
-    return NextResponse.json({
-      success: true,
-      date: effectiveDateKey,
-      today: todayKey,
-      timezone: 'Asia/Kolkata',
-      msUntilMidnight: nowParts.msUntilMidnight,
-      isCustom: !!matched,
-      problem,
-    });
+    return NextResponse.json(
+      {
+        success: true,
+        date: effectiveDateKey,
+        today: todayKey,
+        timezone: 'Asia/Kolkata',
+        msUntilMidnight: nowParts.msUntilMidnight,
+        isCustom: !!matched,
+        problem,
+      },
+      {
+        headers: {
+          'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
+        },
+      }
+    );
   } catch {
     const fallbackParts = getKolkataDateParts(new Date());
     return NextResponse.json({

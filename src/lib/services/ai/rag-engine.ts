@@ -23,6 +23,14 @@ function tokenizeQuery(text: string): string[] {
     .filter((w) => w.length > 1 && !STOP_WORDS.has(w));
 }
 
+const DSA_SEARCH_INDEX = DSA_PROBLEMS.map((prob) => ({
+  prob,
+  titleLower: prob.title.toLowerCase(),
+  patternLower: prob.pattern_tag.toLowerCase(),
+  summaryLower: prob.summary.toLowerCase(),
+  companiesLower: prob.companies.map((c) => c.toLowerCase()),
+}));
+
 /**
  * Searches StackUp's 150 verified DSA problems for matches against the candidate query.
  */
@@ -30,10 +38,7 @@ function searchDsaProblems(query: string, tokens: string[]): GroundedSource[] {
   const qLower = query.toLowerCase().trim();
   const results: GroundedSource[] = [];
 
-  for (const prob of DSA_PROBLEMS) {
-    const titleLower = prob.title.toLowerCase();
-    const patternLower = prob.pattern_tag.toLowerCase();
-    const summaryLower = prob.summary.toLowerCase();
+  for (const { prob, titleLower, patternLower, summaryLower, companiesLower } of DSA_SEARCH_INDEX) {
     let score = 0;
 
     // Exact title match or title contained in query
@@ -51,7 +56,7 @@ function searchDsaProblems(query: string, tokens: string[]): GroundedSource[] {
       if (titleLower.includes(token)) score += 15;
       if (patternLower.includes(token)) score += 10;
       if (summaryLower.includes(token)) score += 4;
-      if (prob.companies.some((c) => c.toLowerCase().includes(token))) score += 5;
+      if (companiesLower.some((c) => c.includes(token))) score += 5;
     }
 
     if (score >= 10) {
