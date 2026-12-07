@@ -803,7 +803,7 @@ export default function LearningIntelligenceHub() {
                         )}
                       </div>
                       <div className="text-[11px] text-[var(--foreground-muted)] mt-0.5">
-                        {m.category} • Identified on {new Date(m.createdAt).toLocaleDateString()}
+                        {m.category} • Identified on {new Date(m.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
                       </div>
                     </div>
 

@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
+import { getSupabaseServiceClient } from '@/lib/supabase/service-admin';
 
 export interface LoginAuditEntry {
   id: string;
@@ -42,9 +43,9 @@ export async function recordLoginAudit(entry: {
     inMemoryLogs.pop();
   }
 
-  // Persist to Supabase
+  // Persist to Supabase (prefer service_role client to work cleanly across RLS and non-request contexts)
   try {
-    const supabase = await createClient();
+    const supabase = getSupabaseServiceClient() ?? (await createClient());
 
     // Attempt standard user_login_logs table insert
     try {
@@ -62,8 +63,8 @@ export async function recordLoginAudit(entry: {
     } catch {
       // Retained in inMemoryLogs fallback
     }
-  } catch (err) {
-    console.warn('Notice: recording login audit to Supabase returned:', err);
+  } catch {
+    // Retained in inMemoryLogs fallback (e.g., outside Next.js request scope in unit tests)
   }
 
   return newEntry;

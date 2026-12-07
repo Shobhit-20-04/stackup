@@ -104,4 +104,34 @@ test.describe('StackUp Browser E2E Suite', () => {
       expect(overflow, `Horizontal overflow detected on ${route}`).toBe(false);
     }
   });
+
+  test('All primary routes render with zero uncaught page errors or 5xx responses', async ({ page }) => {
+    const routes = [
+      '/',
+      '/learn',
+      '/core-cs',
+      '/aptitude',
+      '/dsa',
+      '/dsa/dsa-1',
+      '/practice/potd',
+      '/projects',
+      '/glossary',
+      '/resume-checker',
+      '/login',
+      '/dashboard',
+      '/profile',
+      '/admin',
+    ];
+
+    const pageErrors: string[] = [];
+    page.on('pageerror', (err) => pageErrors.push(`${page.url()}: ${err.message}`));
+
+    for (const route of routes) {
+      const response = await page.goto(route);
+      expect(response?.status() ?? 0, `HTTP 5xx on ${route}`).toBeLessThan(500);
+      await expect(page.locator('body')).toBeVisible();
+    }
+
+    expect(pageErrors).toEqual([]);
+  });
 });

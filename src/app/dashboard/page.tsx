@@ -113,7 +113,7 @@ export default function StudentWorkspaceDashboard() {
                 <Sparkles className="w-3.5 h-3.5 text-[#103F45]" />
                 <span>Personalized Student Workspace</span>
               </div>
-              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
+              <h1 suppressHydrationWarning className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-[var(--foreground)]">
                 {greeting}, {user?.full_name ? user.full_name.split(' ')[0] : 'Engineer'}.
               </h1>
               <p className="text-sm sm:text-base text-[var(--foreground-muted)] max-w-2xl leading-relaxed">
