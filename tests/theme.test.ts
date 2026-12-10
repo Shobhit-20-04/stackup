@@ -144,15 +144,15 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(active.themeId).toBe('lavender');
   });
 
-  it('should include the strict 5-color light palette', () => {
+  it('should include the crisp near-white and royal blue light palette', () => {
     const lavender = THEMES.find((t) => t.id === 'lavender');
     expect(lavender).toBeDefined();
 
-    // Strict 5-Color Palette Check: #6B8CCE, #ABAFCF, #F8F6F2, #2A044A, #30613F
-    expect(lavender?.palette).toEqual(['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#30613F']);
+    // Crisp Near-White & Royal Blue Palette: #FAFAFB, #FFFFFF, #0F172A, #E2E8F0, #1D4ED8
+    expect(lavender?.palette).toEqual(['#FAFAFB', '#FFFFFF', '#0F172A', '#E2E8F0', '#1D4ED8']);
   });
 
-  it('should verify WCAG 2.2 AA / AAA contrast ratios for the 5-color light palette', () => {
+  it('should verify WCAG 2.2 AA / AAA contrast ratios for the near-white & royal blue palette', () => {
     function getLuminance(hex: string): number {
       const rgb = [
         parseInt(hex.slice(1, 3), 16) / 255,
@@ -172,13 +172,13 @@ describe('Theme Toggle & Mode Switching', () => {
       return (brightest + 0.05) / (darkest + 0.05);
     }
 
-    // 1. Deep Violet (#2A044A) on Warm Ivory (#F8F6F2)
-    expect(getContrastRatio('#2A044A', '#F8F6F2')).toBeGreaterThanOrEqual(7.0);
+    // 1. Deep Slate Ink (#0F172A) on Near-White Canvas (#FAFAFB)
+    expect(getContrastRatio('#0F172A', '#FAFAFB')).toBeGreaterThanOrEqual(7.0);
 
-    // 2. Deep Violet (#2A044A) on Periwinkle (#ABAFCF)
-    expect(getContrastRatio('#2A044A', '#ABAFCF')).toBeGreaterThanOrEqual(7.0);
+    // 2. Deep Slate Ink (#0F172A) on Pure White Card (#FFFFFF)
+    expect(getContrastRatio('#0F172A', '#FFFFFF')).toBeGreaterThanOrEqual(7.0);
 
-    // 3. Warm Ivory (#F8F6F2) on Deep Forest (#30613F) (AA > 4.5:1)
-    expect(getContrastRatio('#F8F6F2', '#30613F')).toBeGreaterThanOrEqual(4.5);
+    // 3. Pure White (#FFFFFF) on Royal Blue (#1D4ED8) (AA > 4.5:1)
+    expect(getContrastRatio('#FFFFFF', '#1D4ED8')).toBeGreaterThanOrEqual(4.5);
   });
 });

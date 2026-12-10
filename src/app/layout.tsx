@@ -76,7 +76,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="font-sans min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] selection:bg-[#30613F] selection:text-[#F8F6F2] transition-colors duration-150">
+      <body className="font-sans min-h-full flex flex-col bg-[var(--background)] text-[var(--foreground)] selection:bg-[#1D4ED8] selection:text-white transition-colors duration-150">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />
