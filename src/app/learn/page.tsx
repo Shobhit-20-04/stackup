@@ -162,7 +162,7 @@ export default function LearnRoadmapPage() {
     {
       stageNumber: 1,
       id: 'stage-1',
-      title: 'Stage 1 — Digital Foundations',
+      title: 'Stage 1: Digital Foundations',
       subtitle: 'Zero-Jargon Introduction to Computers, Hardware & The Web',
       icon: Terminal,
       accentColor: 'text-emerald-500 bg-emerald-500/10 border-emerald-500/20',
@@ -205,14 +205,14 @@ export default function LearnRoadmapPage() {
     {
       stageNumber: 2,
       id: 'stage-2',
-      title: 'Stage 2 — Programming Fundamentals',
+      title: 'Stage 2: Programming Fundamentals',
       subtitle: 'Core Computational Thinking & Logic in Python & JavaScript',
       icon: Code2,
       accentColor: 'text-indigo-500 bg-indigo-500/10 border-indigo-500/20',
       badge: 'Hands-On Logic',
       targetAudience: 'Learners ready to write their first programs, solve logical puzzles, and automate tasks.',
       learningOutcome: 'You can write clean programs independently using variables, conditional branching, loops, functions, and collections.',
-      mentorNote: 'Programming is just teaching a computer to follow a recipe. When your code throws an error, don\'t feel discouraged—bugs are normal clues, and debugging is 90% of what real engineers do.',
+      mentorNote: 'Programming is just teaching a computer to follow a recipe. When your code throws an error, don\'t feel discouraged: bugs are normal clues, and debugging is 90% of what real engineers do.',
       href: '/core-cs#variables-data-types-memory-boxes',
       modules: [
         {
@@ -255,7 +255,7 @@ export default function LearnRoadmapPage() {
     {
       stageNumber: 3,
       id: 'stage-3',
-      title: 'Stage 3 — Web & Software Development',
+      title: 'Stage 3: Web & Software Development',
       subtitle: 'Building Complete Modern Web Applications (Full-Stack)',
       icon: Globe,
       accentColor: 'text-cyan-500 bg-cyan-500/10 border-cyan-500/20',
@@ -305,7 +305,7 @@ export default function LearnRoadmapPage() {
     {
       stageNumber: 4,
       id: 'stage-4',
-      title: 'Stage 4 — Computer Science & Technical Thinking',
+      title: 'Stage 4: Computer Science & Technical Thinking',
       subtitle: 'Operating Systems, DBMS, Networks, Data Structures & System Architecture',
       icon: Cpu,
       accentColor: 'text-amber-500 bg-amber-500/10 border-amber-500/20',
@@ -344,7 +344,7 @@ export default function LearnRoadmapPage() {
     {
       stageNumber: 5,
       id: 'stage-5',
-      title: 'Stage 5 — Practical Project Development',
+      title: 'Stage 5: Practical Project Development',
       subtitle: 'Building Resume-Worthy Software from Architecture to Deployment',
       icon: FolderGit2,
       accentColor: 'text-purple-500 bg-purple-500/10 border-purple-500/20',
@@ -383,7 +383,7 @@ export default function LearnRoadmapPage() {
     {
       stageNumber: 6,
       id: 'stage-6',
-      title: 'Stage 6 — Career & Professional Placement',
+      title: 'Stage 6: Career & Professional Placement',
       subtitle: 'DSA Patterns, Campus Aptitude, ATS Resume Diagnostics & Interviews',
       icon: GraduationCap,
       accentColor: 'text-blue-500 bg-blue-500/10 border-blue-500/20',
