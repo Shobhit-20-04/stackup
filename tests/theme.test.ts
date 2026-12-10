@@ -144,15 +144,15 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(active.themeId).toBe('lavender');
   });
 
-  it('should include the official brand colors in the light palette', () => {
+  it('should include the strict 5-color light palette', () => {
     const lavender = THEMES.find((t) => t.id === 'lavender');
     expect(lavender).toBeDefined();
 
-    // Official Palette Check: Soft Lavender #E9DEFA, White #FFFFFF, Deep Teal #044E62, Electric Indigo #0D08CB, Warm Brown #4A3932
-    expect(lavender?.palette).toEqual(['#E9DEFA', '#FFFFFF', '#044E62', '#0D08CB', '#4A3932']);
+    // Strict 5-Color Palette Check: #6B8CCE, #ABAFCF, #F8F6F2, #2A044A, #30613F
+    expect(lavender?.palette).toEqual(['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#30613F']);
   });
 
-  it('should verify WCAG 2.2 AA / AAA contrast ratios for the original light palette', () => {
+  it('should verify WCAG 2.2 AA / AAA contrast ratios for the 5-color light palette', () => {
     function getLuminance(hex: string): number {
       const rgb = [
         parseInt(hex.slice(1, 3), 16) / 255,
@@ -172,13 +172,13 @@ describe('Theme Toggle & Mode Switching', () => {
       return (brightest + 0.05) / (darkest + 0.05);
     }
 
-    // 1. Electric Indigo on White (Buttons / CTAs)
-    expect(getContrastRatio('#0D08CB', '#FFFFFF')).toBeGreaterThanOrEqual(7.0);
+    // 1. Deep Violet (#2A044A) on Warm Ivory (#F8F6F2)
+    expect(getContrastRatio('#2A044A', '#F8F6F2')).toBeGreaterThanOrEqual(7.0);
 
-    // 2. Deep Teal on White (Brand headings / accents)
-    expect(getContrastRatio('#044E62', '#FFFFFF')).toBeGreaterThanOrEqual(7.0);
+    // 2. Deep Violet (#2A044A) on Periwinkle (#ABAFCF)
+    expect(getContrastRatio('#2A044A', '#ABAFCF')).toBeGreaterThanOrEqual(7.0);
 
-    // 3. Warm Brown on White (Primary text in light theme)
-    expect(getContrastRatio('#4A3932', '#FFFFFF')).toBeGreaterThanOrEqual(7.0);
+    // 3. Warm Ivory (#F8F6F2) on Deep Forest (#30613F) (AA > 4.5:1)
+    expect(getContrastRatio('#F8F6F2', '#30613F')).toBeGreaterThanOrEqual(4.5);
   });
 });
