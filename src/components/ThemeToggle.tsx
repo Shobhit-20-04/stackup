@@ -187,7 +187,7 @@ export default function ThemeToggle({
         <span
           className={`${
             isDark
-              ? 'translate-x-5 sm:translate-x-6 bg-[#2E0D23] border-[#6B8CCE] text-[#F8F6F2]'
+              ? 'translate-x-5 sm:translate-x-6 bg-[#2A044A] border-[#ABAFCF] text-[#F8F6F2]'
               : 'translate-x-0 bg-[#F8F6F2] border-[#2A044A] text-[#30613F]'
           } pointer-events-none relative inline-flex h-5.5 w-5.5 sm:h-6 sm:w-6 items-center justify-center rounded-full border transform transition-transform duration-200 ease-in-out group-hover:scale-105`}
         >

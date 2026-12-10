@@ -5,39 +5,39 @@
 :root {
   /* StackUp 5-Color Strict Palette */
   --palette-blue: #6B8CCE;
-  --palette-plum: #2E0D23;
+  --palette-periwinkle: #ABAFCF;
   --palette-ivory: #F8F6F2;
   --palette-violet: #2A044A;
   --palette-forest: #30613F;
 
   --color-editorial-teal: #30613F;
   --color-warm-canvas: #F8F6F2;
-  --color-growth-mint: #6B8CCE;
-  --color-soft-terracotta: #30613F;
+  --color-growth-mint: #ABAFCF;
+  --color-soft-terracotta: #6B8CCE;
   --color-action-indigo: #30613F;
-  --color-text-editorial: #2E0D23;
-  --color-text-muted-editorial: #2A044A;
+  --color-text-editorial: #2A044A;
+  --color-text-muted-editorial: #30613F;
 
   --editorial-teal: #30613F;
   --warm-canvas: #F8F6F2;
-  --growth-mint: #6B8CCE;
-  --soft-terracotta: #30613F;
+  --growth-mint: #ABAFCF;
+  --soft-terracotta: #6B8CCE;
   --action-indigo: #30613F;
-  --text-editorial: #2E0D23;
-  --text-muted-editorial: #2A044A;
+  --text-editorial: #2A044A;
+  --text-muted-editorial: #30613F;
 
   /* Brand aliases mapped strictly to the 5-color palette */
   --color-deep-teal: #30613F;
   --color-electric-indigo: #6B8CCE;
-  --color-warm-brown: #2E0D23;
-  --color-soft-lavender: #F8F6F2;
-  --color-soft-pink: #6B8CCE;
+  --color-warm-brown: #2A044A;
+  --color-soft-lavender: #ABAFCF;
+  --color-soft-pink: #F8F6F2;
 
   --brand-teal: #30613F;
   --brand-indigo: #6B8CCE;
-  --brand-brown: #2E0D23;
-  --brand-lavender: #F8F6F2;
-  --brand-pink: #6B8CCE;
+  --brand-brown: #2A044A;
+  --brand-lavender: #ABAFCF;
+  --brand-pink: #F8F6F2;
 
   /* Action & Hover variants */
   --brand-primary: #30613F;
@@ -45,33 +45,33 @@
   --brand-action: #30613F;
   --brand-action-hover: #6B8CCE;
   --brand-secondary: #6B8CCE;
-  --brand-accent: #F8F6F2;
+  --brand-accent: #ABAFCF;
   --brand-emerald: #30613F;
   --brand-rose: #6B8CCE;
   --brand-violet: #2A044A;
 
   /* Legacy Aliases */
-  --color-powder-blue: #6B8CCE;
+  --color-powder-blue: #ABAFCF;
   --color-mint-teal: #30613F;
-  --color-deep-plum: #2E0D23;
+  --color-deep-plum: #2A044A;
   --color-navy-blue: #2A044A;
-  --brand-powder: #6B8CCE;
+  --brand-powder: #ABAFCF;
   --brand-mint: #F8F6F2;
-  --brand-plum: #2E0D23;
+  --brand-plum: #2A044A;
   --brand-navy: #2A044A;
   --brand-navy-hover: #6B8CCE;
 
   /* Default Dark Theme */
-  --background: #2E0D23;
+  --background: #2A044A;
   --foreground: #F8F6F2;
-  --foreground-muted: #6B8CCE;
+  --foreground-muted: #ABAFCF;
   --foreground-subtle: #6B8CCE;
   --surface-card: #2A044A;
-  --surface-card-elevated: #2A044A;
-  --surface-sunken: #2E0D23;
+  --surface-card-elevated: #30613F;
+  --surface-sunken: #2A044A;
   --border-subtle: #6B8CCE;
-  --border-strong: #30613F;
-  --text-muted: #6B8CCE;
+  --border-strong: #ABAFCF;
+  --text-muted: #ABAFCF;
 
   --color-page-background: var(--background);
   --color-surface: var(--surface-card);
@@ -91,35 +91,35 @@
   accent-color: #30613F;
 }
 
-/* Palette 1: Cosmic Dark (Deep Plum #2E0D23, Violet #2A044A, Blue #6B8CCE, Forest #30613F, Ivory #F8F6F2) */
+/* Palette 1: Cosmic Dark (Violet #2A044A, Forest #30613F, Blue #6B8CCE, Periwinkle #ABAFCF, Ivory #F8F6F2) */
 html[data-theme="cosmic"],
 html.dark:not([data-theme="lavender"]):not([data-theme="obsidian"]),
 :root:not([data-theme="lavender"]):not([data-theme="obsidian"]) {
-  --background: #2E0D23;
+  --background: #2A044A;
   --foreground: #F8F6F2;
-  --foreground-muted: #6B8CCE;
+  --foreground-muted: #ABAFCF;
   --foreground-subtle: #6B8CCE;
   --surface-card: #2A044A;
-  --surface-card-elevated: #2A044A;
-  --surface-sunken: #2E0D23;
+  --surface-card-elevated: #30613F;
+  --surface-sunken: #2A044A;
   --border-subtle: #6B8CCE;
-  --border-strong: #30613F;
+  --border-strong: #ABAFCF;
   --brand-primary: #30613F;
   --brand-primary-hover: #6B8CCE;
   --brand-action: #30613F;
   --brand-action-hover: #6B8CCE;
   --brand-secondary: #6B8CCE;
-  --brand-accent: #F8F6F2;
+  --brand-accent: #ABAFCF;
   --brand-emerald: #30613F;
   --brand-rose: #6B8CCE;
   --brand-violet: #2A044A;
-  --text-muted: #6B8CCE;
+  --text-muted: #ABAFCF;
 
-  --color-page-background: #2E0D23;
+  --color-page-background: #2A044A;
   --color-surface: #2A044A;
-  --color-surface-elevated: #2A044A;
+  --color-surface-elevated: #30613F;
   --color-text-primary: #F8F6F2;
-  --color-text-secondary: #6B8CCE;
+  --color-text-secondary: #ABAFCF;
   --color-primary: #30613F;
   --color-primary-hover: #6B8CCE;
   --color-action: #30613F;
@@ -132,24 +132,24 @@ html.dark:not([data-theme="lavender"]):not([data-theme="obsidian"]),
   color-scheme: dark;
 }
 
-/* Palette 2: Ivory Light (Warm Ivory #F8F6F2, Deep Plum #2E0D23, Violet #2A044A, Blue #6B8CCE, Forest #30613F) */
+/* Palette 2: Ivory Light (Warm Ivory #F8F6F2, Periwinkle #ABAFCF, Violet #2A044A, Blue #6B8CCE, Forest #30613F) */
 html[data-theme="lavender"],
 html.light:not([data-theme="cosmic"]):not([data-theme="obsidian"]) {
   --background: #F8F6F2;
-  --foreground: #2E0D23;
+  --foreground: #2A044A;
   --foreground-muted: #2A044A;
-  --foreground-subtle: #2A044A;
+  --foreground-subtle: #30613F;
   --surface-card: #F8F6F2;
-  --surface-card-elevated: #F8F6F2;
-  --surface-sunken: #F8F6F2;
-  --border-subtle: #2A044A;
-  --border-strong: #2E0D23;
+  --surface-card-elevated: #ABAFCF;
+  --surface-sunken: #ABAFCF;
+  --border-subtle: #6B8CCE;
+  --border-strong: #2A044A;
   --brand-primary: #30613F;
   --brand-primary-hover: #2A044A;
   --brand-action: #30613F;
   --brand-action-hover: #2A044A;
   --brand-secondary: #6B8CCE;
-  --brand-accent: #30613F;
+  --brand-accent: #ABAFCF;
   --brand-emerald: #30613F;
   --brand-rose: #2A044A;
   --brand-violet: #2A044A;
@@ -157,8 +157,8 @@ html.light:not([data-theme="cosmic"]):not([data-theme="obsidian"]) {
 
   --color-page-background: #F8F6F2;
   --color-surface: #F8F6F2;
-  --color-surface-elevated: #F8F6F2;
-  --color-text-primary: #2E0D23;
+  --color-surface-elevated: #ABAFCF;
+  --color-text-primary: #2A044A;
   --color-text-secondary: #2A044A;
   --color-primary: #30613F;
   --color-primary-hover: #2A044A;
@@ -166,46 +166,46 @@ html.light:not([data-theme="cosmic"]):not([data-theme="obsidian"]) {
   --color-action-hover: #2A044A;
   --color-secondary-accent: #6B8CCE;
   --color-success-accent: #30613F;
-  --color-border: #2A044A;
+  --color-border: #6B8CCE;
   --color-focus: #30613F;
 
   color-scheme: light;
 }
 
-/* Palette 3: Violet Dark (Deep Violet #2A044A, Plum #2E0D23, Blue #6B8CCE, Forest #30613F, Ivory #F8F6F2) */
+/* Palette 3: Forest Dark (Deep Violet #2A044A, Forest #30613F, Blue #6B8CCE, Periwinkle #ABAFCF, Ivory #F8F6F2) */
 html[data-theme="obsidian"] {
   --background: #2A044A;
   --foreground: #F8F6F2;
-  --foreground-muted: #6B8CCE;
+  --foreground-muted: #ABAFCF;
   --foreground-subtle: #6B8CCE;
-  --surface-card: #2E0D23;
-  --surface-card-elevated: #2E0D23;
+  --surface-card: #30613F;
+  --surface-card-elevated: #2A044A;
   --surface-sunken: #2A044A;
-  --border-subtle: #6B8CCE;
-  --border-strong: #30613F;
-  --brand-primary: #30613F;
-  --brand-primary-hover: #6B8CCE;
-  --brand-action: #30613F;
-  --brand-action-hover: #6B8CCE;
-  --brand-secondary: #6B8CCE;
+  --border-subtle: #ABAFCF;
+  --border-strong: #6B8CCE;
+  --brand-primary: #6B8CCE;
+  --brand-primary-hover: #ABAFCF;
+  --brand-action: #6B8CCE;
+  --brand-action-hover: #ABAFCF;
+  --brand-secondary: #ABAFCF;
   --brand-accent: #F8F6F2;
   --brand-emerald: #30613F;
   --brand-rose: #6B8CCE;
-  --brand-violet: #6B8CCE;
-  --text-muted: #6B8CCE;
+  --brand-violet: #2A044A;
+  --text-muted: #ABAFCF;
 
   --color-page-background: #2A044A;
-  --color-surface: #2E0D23;
-  --color-surface-elevated: #2E0D23;
+  --color-surface: #30613F;
+  --color-surface-elevated: #2A044A;
   --color-text-primary: #F8F6F2;
-  --color-text-secondary: #6B8CCE;
-  --color-primary: #30613F;
-  --color-primary-hover: #6B8CCE;
-  --color-action: #30613F;
-  --color-action-hover: #6B8CCE;
-  --color-secondary-accent: #6B8CCE;
+  --color-text-secondary: #ABAFCF;
+  --color-primary: #6B8CCE;
+  --color-primary-hover: #ABAFCF;
+  --color-action: #6B8CCE;
+  --color-action-hover: #ABAFCF;
+  --color-secondary-accent: #ABAFCF;
   --color-success-accent: #30613F;
-  --color-border: #6B8CCE;
+  --color-border: #ABAFCF;
   --color-focus: #6B8CCE;
 
   color-scheme: dark;
@@ -214,33 +214,33 @@ html[data-theme="obsidian"] {
 @theme inline {
   --color-editorial-teal: #30613F;
   --color-warm-canvas: #F8F6F2;
-  --color-growth-mint: #6B8CCE;
-  --color-soft-terracotta: #30613F;
+  --color-growth-mint: #ABAFCF;
+  --color-soft-terracotta: #6B8CCE;
   --color-action-indigo: #30613F;
-  --color-text-editorial: #2E0D23;
-  --color-text-muted-editorial: #2A044A;
+  --color-text-editorial: #2A044A;
+  --color-text-muted-editorial: #30613F;
 
   --color-deep-teal: #30613F;
   --color-electric-indigo: #6B8CCE;
-  --color-warm-brown: #2E0D23;
-  --color-soft-lavender: #F8F6F2;
-  --color-soft-pink: #6B8CCE;
+  --color-warm-brown: #2A044A;
+  --color-soft-lavender: #ABAFCF;
+  --color-soft-pink: #F8F6F2;
 
   --color-brand-teal: #30613F;
   --color-brand-indigo: #6B8CCE;
-  --color-brand-brown: #2E0D23;
-  --color-brand-lavender: #F8F6F2;
-  --color-brand-pink: #6B8CCE;
+  --color-brand-brown: #2A044A;
+  --color-brand-lavender: #ABAFCF;
+  --color-brand-pink: #F8F6F2;
   --color-brand-action: #30613F;
   --color-brand-action-hover: #6B8CCE;
 
-  --color-powder-blue: #6B8CCE;
+  --color-powder-blue: #ABAFCF;
   --color-mint-teal: #30613F;
-  --color-deep-plum: #2E0D23;
+  --color-deep-plum: #2A044A;
   --color-navy-blue: #2A044A;
-  --color-brand-powder: #6B8CCE;
+  --color-brand-powder: #ABAFCF;
   --color-brand-mint: #F8F6F2;
-  --color-brand-plum: #2E0D23;
+  --color-brand-plum: #2A044A;
   --color-brand-navy: #2A044A;
   --color-brand-navy-hover: #6B8CCE;
 
@@ -293,7 +293,7 @@ html[data-theme="cosmic"] .code-terminal-dark,
 html[data-theme="obsidian"] .code-terminal-dark,
 pre.code-terminal-dark,
 [data-theme] pre.code-terminal-dark {
-  background-color: #2E0D23 !important;
+  background-color: #2A044A !important;
   color: #F8F6F2 !important;
   border-color: #6B8CCE !important;
 }
@@ -310,21 +310,21 @@ pre.code-terminal-dark,
 [data-theme] .code-terminal-dark .code-terminal-header,
 .code-terminal-dark .code-terminal-header.bg-\[\#151D35\],
 [data-theme] .code-terminal-dark .code-terminal-header.bg-\[\#151D35\] {
-  background-color: #2A044A !important;
+  background-color: #30613F !important;
   border-color: #6B8CCE !important;
-  color: #6B8CCE !important;
+  color: #F8F6F2 !important;
 }
 
 .code-terminal-dark .code-terminal-badge,
 [data-theme] .code-terminal-dark .code-terminal-badge {
-  background-color: #2A044A !important;
+  background-color: #30613F !important;
   color: #F8F6F2 !important;
 }
 
 /* Enforce strict 5-color palette over legacy Tailwind utility classes */
 @layer utilities {
   .bg-\[\#0B1020\], .dark\:bg-\[\#0B1020\], .bg-\[\#11182E\], .dark\:bg-\[\#11182E\], .bg-slate-900, .bg-slate-950, .bg-zinc-900, .bg-zinc-950 {
-    background-color: #2E0D23 !important;
+    background-color: #2A044A !important;
   }
   .bg-\[\#151D35\], .dark\:bg-\[\#151D35\], .bg-\[\#1B2442\], .bg-slate-800, .bg-zinc-800 {
     background-color: #2A044A !important;
@@ -337,7 +337,7 @@ pre.code-terminal-dark,
     color: #F8F6F2 !important;
   }
   .bg-\[\#D6EEE6\], .bg-\[\#E9DEFA\], .bg-emerald-500\/10, .bg-indigo-500\/10, .bg-purple-500\/10, .bg-amber-500\/10, .bg-sky-500\/10 {
-    background-color: #2A044A !important;
+    background-color: #30613F !important;
     color: #F8F6F2 !important;
   }
   .text-emerald-500, .text-emerald-600, .text-emerald-400, .text-indigo-500, .text-indigo-600, .text-indigo-400, .text-blue-500, .text-blue-600, .text-sky-400 {

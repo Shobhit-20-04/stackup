@@ -16,24 +16,24 @@ export interface ThemeOption {
 export const THEMES: ThemeOption[] = [
   {
     id: 'cosmic',
-    name: 'StackUp Plum',
-    tagline: 'Deep Plum, Indigo-Violet, Periwinkle & Forest (Default)',
+    name: 'StackUp Violet',
+    tagline: 'Deep Violet, Periwinkle, Forest & Ivory (Default)',
     isDark: true,
-    palette: ['#2E0D23', '#2A044A', '#6B8CCE', '#30613F', '#F8F6F2'],
+    palette: ['#2A044A', '#ABAFCF', '#6B8CCE', '#30613F', '#F8F6F2'],
   },
   {
     id: 'lavender',
     name: 'StackUp Ivory',
-    tagline: 'Warm Ivory, Deep Plum, Violet & Forest',
+    tagline: 'Warm Ivory, Periwinkle, Violet & Forest',
     isDark: false,
-    palette: ['#F8F6F2', '#2E0D23', '#2A044A', '#6B8CCE', '#30613F'],
+    palette: ['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#30613F'],
   },
   {
     id: 'obsidian',
-    name: 'StackUp Violet',
-    tagline: 'Deep Violet, Plum, Periwinkle & Ivory',
+    name: 'StackUp Forest',
+    tagline: 'Deep Forest, Violet, Periwinkle & Ivory',
     isDark: true,
-    palette: ['#2A044A', '#2E0D23', '#6B8CCE', '#30613F', '#F8F6F2'],
+    palette: ['#30613F', '#2A044A', '#6B8CCE', '#ABAFCF', '#F8F6F2'],
   },
 ];
 
