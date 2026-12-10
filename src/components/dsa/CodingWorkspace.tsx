@@ -1023,7 +1023,7 @@ export default function CodingWorkspace({
         {/* Left Section: Branding, Prev/Next & Quick Problem Switcher */}
         <div className="flex items-center space-x-2 sm:space-x-2.5 min-w-0">
           <div className="flex items-center space-x-1.5 shrink-0">
-            <div className="w-6 h-6 rounded bg-gradient-to-br from-[#044E62] to-[#0A7B96] flex items-center justify-center text-white shadow-xs">
+            <div className="w-6 h-6 rounded bg-[var(--brand-primary)] flex items-center justify-center text-white shadow-xs">
               <Layers className="w-3.5 h-3.5" />
             </div>
             <span className={`font-bold text-xs tracking-tight hidden sm:inline ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>
@@ -1258,7 +1258,7 @@ export default function CodingWorkspace({
           <button
             onClick={handleSubmit}
             disabled={isRunning || isSubmitting}
-            className="px-3.5 sm:px-4 py-1.5 rounded-md font-bold text-xs flex items-center space-x-1.5 transition-all bg-gradient-to-r from-[#044E62] to-[#087F8C] hover:from-[#055B72] hover:to-[#0A96A5] text-white border border-[#0A87A0]/40 shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="px-3.5 sm:px-4 py-1.5 rounded-md font-bold text-xs flex items-center space-x-1.5 transition-all bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
             title={isAuthenticated ? 'Submit solution to official judge (Ctrl+Shift+Enter)' : 'Sign in to submit solution'}
           >
             {isSubmitting ? (
@@ -2068,7 +2068,7 @@ export default function CodingWorkspace({
                 <div className="flex flex-col sm:flex-row items-center justify-center gap-3 w-full max-w-xs">
                   <a
                     href={`/login?redirect=${encodeURIComponent(returnPath)}`}
-                    className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-gradient-to-r from-[#044E62] to-[#0D08CB] hover:from-[#033c4b] hover:to-[#0a06a3] text-white font-semibold text-xs transition-all shadow-sm active:scale-95 flex items-center justify-center space-x-2"
+                    className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] text-white font-semibold text-xs transition-all shadow-sm active:scale-95 flex items-center justify-center space-x-2"
                   >
                     <LogIn className="w-3.5 h-3.5" />
                     <span>Sign In to Code</span>

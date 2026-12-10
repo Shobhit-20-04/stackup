@@ -733,7 +733,7 @@ export default function AdminPortalPage() {
             </div>
 
             {/* Quick Action Shortcuts for Non-Technical Admins */}
-            <div className="bg-gradient-to-r from-blue-600 via-indigo-700 to-[#0D08CB] rounded-2xl p-6 text-white shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div className="bg-[var(--brand-primary)] rounded-xl p-6 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div className="space-y-1">
                 <h3 className="text-lg font-bold">
                   Keep StackUp Fresh with Daily Placement Challenges

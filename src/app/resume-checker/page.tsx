@@ -616,7 +616,7 @@ Diagnosed via StackUp: https://stackup-zeta.vercel.app/resume-checker`;
                 Get Your Engineering Resume Interview-Ready
               </h1>
               <p className="mt-2 text-sm text-[var(--foreground-muted)] max-w-2xl leading-relaxed">
-                See your resume through the eyes of real tech recruiters and ATS scanners. Get friendly, actionable feedback on your formatting, quantify your genuine engineering achievements, and polish your bullet points—without fake buzzwords or fluff.
+                See your resume through the eyes of real tech recruiters and ATS scanners. Get friendly, actionable feedback on your formatting, quantify your genuine engineering achievements, and polish your bullet points without fake buzzwords or fluff.
               </p>
             </div>
 
@@ -695,7 +695,7 @@ Diagnosed via StackUp: https://stackup-zeta.vercel.app/resume-checker`;
                   How this evaluator works:
                 </p>
                 <p>
-                  This tool checks structured resume readability, section completeness, role-keyword alignment, and measurable impact signals. Automated scores are guidance only — human recruiters review resumes directly, and no ATS score guarantees an interview.
+                  This tool checks structured resume readability, section completeness, role-keyword alignment, and measurable impact signals. Automated scores are guidance only: human recruiters review resumes directly, and no ATS score guarantees an interview.
                 </p>
                 <p>
                   Privacy: Your uploaded resume text is analyzed for your current session and is not shared with third parties or published.
