@@ -87,6 +87,26 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: '/striver',
+        destination: '/dsa?tab=striver',
+        permanent: false,
+      },
+      {
+        source: '/striver-sheet',
+        destination: '/dsa?tab=striver',
+        permanent: false,
+      },
+      {
+        source: '/dsa/striver',
+        destination: '/dsa?tab=striver',
+        permanent: false,
+      },
+      {
+        source: '/dashboard',
+        destination: '/profile',
+        permanent: false,
+      },
+      {
         source: '/career',
         destination: '/resume-checker',
         permanent: false,

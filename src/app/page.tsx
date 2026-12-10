@@ -212,41 +212,18 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/learn"
-              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all flex items-center space-x-2 shadow-xs cursor-pointer"
+              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] transition-all flex items-center space-x-2 shadow-xs cursor-pointer"
             >
               <span>Start Learning Path</span>
               <ArrowRight className="w-4 h-4 ml-0.5" />
             </Link>
 
             <Link
-              href="/practice/potd"
-              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
-            >
-              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
-              <span>Today&apos;s Challenge (POTD)</span>
-            </Link>
-
-            <Link
               href="/dsa"
               className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
             >
-              <Code2 className="w-4 h-4 text-emerald-500" />
+              <Code2 className="w-4 h-4 text-[var(--brand-primary)]" />
               <span>150 DSA Problems</span>
-            </Link>
-
-            <Link
-              href="/projects"
-              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-all flex items-center space-x-2"
-            >
-              <span>Projects</span>
-            </Link>
-
-            <Link
-              href="/resume-checker"
-              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-all flex items-center space-x-2"
-            >
-              <FileCheck2 className="w-4 h-4 text-amber-500" />
-              <span>ATS Resume Evaluator</span>
             </Link>
           </div>
 
@@ -269,10 +246,10 @@ export default function HomePage() {
                   </Link>
                 )}
                 <Link
-                  href="/dashboard"
+                  href="/profile"
                   className="px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-[var(--foreground)]"
                 >
-                  Open Workspace
+                  Open My Learning
                 </Link>
               </div>
             </div>
@@ -753,10 +730,10 @@ export default function HomePage() {
                 </a>
                 <span>&bull;</span>
                 <Link
-                  href="/dashboard"
-                  className="text-[#4F46E5] hover:underline font-bold"
+                  href="/profile"
+                  className="text-[var(--brand-primary)] hover:underline font-bold"
                 >
-                  Student Workspace
+                  My Learning
                 </Link>
               </div>
             </div>
@@ -776,24 +753,12 @@ export default function HomePage() {
           <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
             Opening a page never counts as mastery. Progress updates only when you mark a topic reviewed, pass practice quizzes, pass Judge0 test cases, or complete SM-2 spaced repetition reviews.
           </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <div className="flex justify-center pt-1">
             <Link
-              href="/learn"
-              className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all shadow-xs"
+              href="/profile"
+              className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[var(--brand-primary)] hover:bg-[var(--brand-primary-hover)] transition-all shadow-xs"
             >
-              Start Guided Roadmap
-            </Link>
-            <Link
-              href="/dsa"
-              className="px-5 py-2.5 rounded-xl font-bold text-xs text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all"
-            >
-              150 DSA Sheet
-            </Link>
-            <Link
-              href="/projects"
-              className="px-5 py-2.5 rounded-xl font-bold text-xs text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all"
-            >
-              Practical Projects
+              Open My Learning
             </Link>
           </div>
         </div>

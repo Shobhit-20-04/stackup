@@ -24,31 +24,15 @@ export default function Footer() {
             </p>
           </div>
 
-          {/* Col 2: Practice Curriculum */}
+          {/* Col 2: Learn & Practice */}
           <div className="space-y-3">
             <div className="text-xs font-semibold uppercase tracking-wider text-[var(--foreground)]">
-              Curriculum Roadmap
+              Learn &amp; Practice
             </div>
             <ul className="space-y-2 text-xs text-[var(--foreground-muted)]">
               <li>
-                <Link href="/dashboard" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
-                  <span>Student Daily Workspace</span>
-                </Link>
-              </li>
-              <li>
                 <Link href="/learn" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
-                  <span>Beginner Digital Foundations</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/dsa" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
-                  <Code2 className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>DSA Practice Library (150 Problems)</span>
-                </Link>
-              </li>
-              <li>
-                <Link href="/profile" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
-                  <span>Candidate Scorecards & Analytics</span>
+                  <span>Guided Learning Path</span>
                 </Link>
               </li>
               <li>
@@ -58,15 +42,21 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/dsa" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
+                  <Code2 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
+                  <span>DSA Practice Library (150 Problems)</span>
+                </Link>
+              </li>
+              <li>
                 <Link href="/aptitude" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-amber-500" />
+                  <BookOpen className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
                   <span>Quantitative &amp; Logical Aptitude</span>
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Projects & Career */}
+          {/* Col 3: Projects, Career & My Learning */}
           <div className="space-y-3">
             <div className="text-xs font-bold uppercase tracking-wider text-[var(--foreground)]">
               Projects &amp; Career
@@ -84,13 +74,13 @@ export default function Footer() {
               </li>
               <li>
                 <Link href="/resume-checker" className="hover:text-[var(--brand-primary)] transition-colors flex items-center space-x-1.5">
-                  <FileCheck2 className="w-3.5 h-3.5 text-rose-500" />
+                  <FileCheck2 className="w-3.5 h-3.5 text-[var(--brand-primary)]" />
                   <span>ATS Resume Evaluator</span>
                 </Link>
               </li>
               <li>
-                <Link href="/login" className="hover:text-[var(--brand-primary)] transition-colors">
-                  Account Sign In / Portal
+                <Link href="/profile" className="hover:text-[var(--brand-primary)] transition-colors">
+                  My Learning &amp; Progress
                 </Link>
               </li>
             </ul>
@@ -116,11 +106,11 @@ export default function Footer() {
             <span suppressHydrationWarning>&copy; {new Date().getFullYear()} StackUp.</span>
           </div>
           <div className="flex items-center space-x-5">
-            <Link href="/resume-checker" className="hover:text-[var(--brand-primary)] transition-colors">
-              ATS Scanner
+            <Link href="/profile" className="hover:text-[var(--brand-primary)] transition-colors">
+              My Learning
             </Link>
             <Link href="/dsa" className="hover:text-[var(--brand-primary)] transition-colors">
-              DSA Patterns
+              DSA Practice
             </Link>
             <Link href="/core-cs" className="hover:text-[var(--brand-primary)] transition-colors">
               Core CS

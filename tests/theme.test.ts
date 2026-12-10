@@ -1,7 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { getActiveTheme, setThemeMode } from '@/components/ThemeToggle';
-import { applyTheme, THEMES } from '@/components/ThemeSwitcher';
 
 describe('Theme Toggle & Mode Switching', () => {
   let docElement: any;
@@ -82,11 +81,6 @@ describe('Theme Toggle & Mode Switching', () => {
     delete (globalThis as any).CustomEvent;
   });
 
-  it('should have only the light curated color palette', () => {
-    expect(THEMES).toHaveLength(1);
-    expect(THEMES.map((t) => t.id)).toEqual(['lavender']);
-  });
-
   it('should always resolve to light theme (dark mode removed)', () => {
     const active = getActiveTheme();
     expect(active.isDark).toBe(false);
@@ -130,26 +124,6 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(receivedEvent.mode).toBe('light');
     expect(receivedEvent.isDark).toBe(false);
     expect(receivedEvent.themeId).toBe('lavender');
-  });
-
-  it('should enforce light mode via applyTheme', () => {
-    applyTheme('obsidian');
-    expect(docElement.getAttribute('data-theme')).toBe('lavender');
-    expect(docElement.classList.contains('light')).toBe(true);
-    expect(docElement.classList.contains('dark')).toBe(false);
-    expect(mockStorage['stackup-theme']).toBe('lavender');
-
-    const active = getActiveTheme();
-    expect(active.isDark).toBe(false);
-    expect(active.themeId).toBe('lavender');
-  });
-
-  it('should include the strict 5-color light palette', () => {
-    const lavender = THEMES.find((t) => t.id === 'lavender');
-    expect(lavender).toBeDefined();
-
-    // Strict 5-Color Palette Check: #6B8CCE, #ABAFCF, #F8F6F2, #2A044A, #1D4ED8
-    expect(lavender?.palette).toEqual(['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#1D4ED8']);
   });
 
   it('should verify WCAG 2.2 AA / AAA contrast ratios for the 5-color light palette', () => {

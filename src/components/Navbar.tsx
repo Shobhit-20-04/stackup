@@ -17,7 +17,6 @@ import {
   Compass, 
   FolderGit2, 
   BookA, 
-  LayoutDashboard,
   ChevronDown,
   Flame,
   Target
@@ -136,24 +135,19 @@ export default function Navbar() {
     router.refresh();
   };
 
-  const exploreLinks = [
-    { name: 'Core CS Subjects', href: '/core-cs', icon: Cpu, subtitle: '18 subjects · 209 topics & quizzes' },
-    { name: 'Aptitude Hub', href: '/aptitude', icon: Target, subtitle: 'Quantitative, logical & verbal drills' },
-    { name: 'Technical Glossary', href: '/glossary', icon: BookA, subtitle: '31 plain-English engineering terms' },
+  const learnLinks = [
+    { name: 'Guided Roadmap', href: '/learn', icon: Compass, subtitle: 'Beginner to engineering foundations' },
+    { name: 'Core CS Subjects', href: '/core-cs', icon: Cpu, subtitle: '18 subjects · 235 topics & quizzes' },
+    { name: 'Technical Glossary', href: '/glossary', icon: BookA, subtitle: 'Plain-English engineering terms' },
   ];
 
   const practiceLinks = [
     { name: 'DSA Practice Hub', href: '/dsa', icon: Code2, subtitle: '150 curated problems & Striver Sheet' },
     { name: 'Problem of the Day', href: '/practice/potd', icon: Flame, subtitle: 'Daily IST challenge & Socratic hints', isBadge: true },
+    { name: 'Aptitude Drills', href: '/aptitude', icon: Target, subtitle: 'Quantitative, logical & verbal drills' },
   ];
 
-  const careerLinks = [
-    { name: 'ATS Resume Checker', href: '/resume-checker', icon: FileCheck2, subtitle: '7-dimension scoring & XYZ rewrites' },
-    { name: 'Student Workspace', href: '/dashboard', icon: LayoutDashboard, subtitle: 'Daily sprints & weak topic review' },
-    { name: 'Profile & Intelligence', href: '/profile', icon: UserIcon, subtitle: 'SM-2 spaced repetition & analytics' },
-  ];
-
-  const [openDropdown, setOpenDropdown] = useState<'explore' | 'practice' | 'career' | null>(null);
+  const [openDropdown, setOpenDropdown] = useState<'learn' | 'practice' | null>(null);
   const navDropdownRef = useRef<HTMLDivElement>(null);
 
   // Close dropdown on click outside
@@ -176,9 +170,8 @@ export default function Navbar() {
     return () => window.removeEventListener('keydown', handleEsc);
   }, []);
 
-  const isExploreActive = exploreLinks.some((item) => pathname.startsWith(item.href));
+  const isLearnActive = learnLinks.some((item) => pathname.startsWith(item.href));
   const isPracticeActive = practiceLinks.some((item) => pathname.startsWith(item.href)) || pathname.startsWith('/striver');
-  const isCareerActive = careerLinks.some((item) => pathname.startsWith(item.href));
 
   return (
     <header className="sticky top-0 z-50 w-full border-b border-[var(--border-subtle)] bg-[var(--surface-card)]/90 backdrop-blur-md transition-colors">
@@ -217,39 +210,27 @@ export default function Navbar() {
               <span>Home</span>
             </Link>
 
-            <Link
-              href="/learn"
-              onClick={() => setOpenDropdown(null)}
-              className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
-                pathname.startsWith('/learn')
-                  ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
-                  : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
-              }`}
-            >
-              <Compass className={`w-3.5 h-3.5 ${pathname.startsWith('/learn') ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
-              <span>Start Learning</span>
-            </Link>
-
-            {/* Explore Topics Dropdown */}
+            {/* Learn Dropdown (Roadmap, Core CS, Glossary) */}
             <div className="relative">
               <button
                 type="button"
-                onClick={() => setOpenDropdown(openDropdown === 'explore' ? null : 'explore')}
+                onClick={() => setOpenDropdown(openDropdown === 'learn' ? null : 'learn')}
                 className={`relative flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none cursor-pointer ${
-                  isExploreActive || openDropdown === 'explore'
+                  isLearnActive || openDropdown === 'learn'
                     ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
                     : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
                 }`}
-                aria-expanded={openDropdown === 'explore'}
+                aria-expanded={openDropdown === 'learn'}
                 aria-haspopup="true"
               >
-                <span>Explore Topics</span>
-                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${openDropdown === 'explore' ? 'rotate-180' : ''}`} />
+                <Compass className={`w-3.5 h-3.5 ${isLearnActive ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
+                <span>Learn</span>
+                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${openDropdown === 'learn' ? 'rotate-180' : ''}`} />
               </button>
 
-              {openDropdown === 'explore' && (
+              {openDropdown === 'learn' && (
                 <div className="absolute left-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
-                  {exploreLinks.map((item) => {
+                  {learnLinks.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname.startsWith(item.href);
                     return (
@@ -341,50 +322,33 @@ export default function Navbar() {
               <span>Projects</span>
             </Link>
 
-            {/* Career & Workspace Dropdown */}
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setOpenDropdown(openDropdown === 'career' ? null : 'career')}
-                className={`relative flex items-center space-x-1 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none cursor-pointer ${
-                  isCareerActive || openDropdown === 'career'
-                    ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
-                    : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
-                }`}
-                aria-expanded={openDropdown === 'career'}
-                aria-haspopup="true"
-              >
-                <span>Career</span>
-                <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${openDropdown === 'career' ? 'rotate-180' : ''}`} />
-              </button>
+            {/* Career (ATS Resume Checker) */}
+            <Link
+              href="/resume-checker"
+              onClick={() => setOpenDropdown(null)}
+              className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
+                pathname.startsWith('/resume-checker')
+                  ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                  : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+              }`}
+            >
+              <FileCheck2 className={`w-3.5 h-3.5 ${pathname.startsWith('/resume-checker') ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
+              <span>Career</span>
+            </Link>
 
-              {openDropdown === 'career' && (
-                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
-                  {careerLinks.map((item) => {
-                    const Icon = item.icon;
-                    const isActive = pathname.startsWith(item.href);
-                    return (
-                      <Link
-                        key={item.name}
-                        href={item.href}
-                        onClick={() => setOpenDropdown(null)}
-                        className={`flex items-start space-x-2.5 p-2 rounded-lg text-xs transition-colors ${
-                          isActive
-                            ? 'bg-[var(--surface-sunken)] text-[var(--foreground)] font-bold'
-                            : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/70'
-                        }`}
-                      >
-                        <Icon className="w-4 h-4 text-[var(--brand-primary)] shrink-0 mt-0.5" />
-                        <div>
-                          <div className="font-semibold text-[var(--foreground)]">{item.name}</div>
-                          <div className="text-[11px] text-[var(--foreground-muted)] font-normal">{item.subtitle}</div>
-                        </div>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            {/* My Learning (Unified Profile, Progress, Mistake Journal & SM-2) */}
+            <Link
+              href="/profile"
+              onClick={() => setOpenDropdown(null)}
+              className={`relative flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] focus-visible:ring-offset-1 select-none ${
+                pathname.startsWith('/profile')
+                  ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)] shadow-2xs'
+                  : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/50 border border-transparent'
+              }`}
+            >
+              <UserIcon className={`w-3.5 h-3.5 ${pathname.startsWith('/profile') ? 'text-[var(--brand-primary)]' : 'text-[var(--foreground-muted)]'}`} />
+              <span>My Learning</span>
+            </Link>
           </nav>
 
           {/* Right Action: User Profile / Auth Action */}
@@ -462,16 +426,16 @@ export default function Navbar() {
               Your Workspace
             </div>
             <Link
-              href="/dashboard"
+              href="/profile"
               onClick={() => setMobileMenuOpen(false)}
               className={`flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${
-                pathname === '/dashboard'
+                pathname === '/profile'
                   ? 'text-[var(--foreground)] bg-[var(--surface-sunken)] font-semibold border border-[var(--border-subtle)]'
                   : 'text-[var(--foreground-muted)] hover:bg-[var(--surface-sunken)]/60 font-medium'
               }`}
             >
-              <LayoutDashboard className="w-4 h-4 text-[var(--brand-primary)]" />
-              <span>Dashboard Workspace</span>
+              <UserIcon className="w-4 h-4 text-[var(--brand-primary)]" />
+              <span>My Learning</span>
             </Link>
             <Link
               href="/practice/potd"
@@ -590,29 +554,19 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Section 4: Settings & Account */}
+          {/* Section 4: Account */}
           <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
             {user ? (
-              <div className="space-y-1 pt-1">
-                <Link
-                  href="/profile"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm font-medium text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/60"
-                >
-                  <UserIcon className="w-4 h-4 text-[var(--brand-primary)]" />
-                  <span>Profile Dashboard ({user.full_name || 'Candidate'})</span>
-                </Link>
-                <button
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    handleSignOut();
-                  }}
-                  className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 cursor-pointer"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
-                </button>
-              </div>
+              <button
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  handleSignOut();
+                }}
+                className="w-full flex items-center space-x-2.5 px-3 py-2 rounded-lg text-sm font-medium text-rose-600 hover:bg-rose-50 cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+                <span>Sign Out ({user.full_name || user.email?.split('@')[0] || 'Account'})</span>
+              </button>
             ) : (
               <Link
                 href="/login"
