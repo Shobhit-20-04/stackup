@@ -252,10 +252,10 @@ export default function LearningIntelligenceHub() {
       )}
 
       {/* Intelligence Header Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-gradient-to-br from-indigo-500/5 via-[var(--surface-card)] to-violet-500/5 p-6">
+      <div className="relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
-            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#0D08CB] to-indigo-600 flex items-center justify-center text-white shadow-md flex-shrink-0">
+            <div className="w-12 h-12 rounded-lg bg-[var(--brand-primary)] flex items-center justify-center text-white flex-shrink-0">
               <Brain className="w-6 h-6" />
             </div>
             <div>
@@ -263,8 +263,7 @@ export default function LearningIntelligenceHub() {
                 <h2 className="text-lg sm:text-xl font-bold tracking-tight text-[var(--foreground)]">
                   Learning Intelligence &amp; Smart Revision
                 </h2>
-                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/10 text-indigo-500 border border-indigo-500/20">
-                  <Sparkles className="w-3 h-3" />
+                <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--surface-sunken)] text-[var(--brand-primary)] border border-[var(--border-subtle)]">
                   <span>SM-2 Engine</span>
                 </span>
               </div>

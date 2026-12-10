@@ -181,7 +181,7 @@ export default function QuizEngine({ topic, sectionSlug, onExitQuiz }: QuizEngin
             <Award className="w-10 h-10" />
           </div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)]">
-            {passed ? 'Outstanding Performance!' : 'Quiz Completed — Keep Practicing!'}
+            {passed ? 'Quiz Passed' : 'Quiz Completed: Keep Practicing'}
           </h2>
           <p className="mt-1 text-sm text-[var(--foreground-muted)]">
             Topic: <span className="font-semibold text-[var(--foreground)]">{topic.title}</span>

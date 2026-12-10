@@ -10,7 +10,6 @@ import {
   ArrowRight, 
   ChevronRight, 
   BrainCircuit, 
-  Sparkles, 
   Clock, 
   Check
 } from 'lucide-react';
@@ -194,17 +193,16 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#D6EEE6] text-[#103F45] border border-[#A7D7C5]/50">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>From First Principles to Engineering Interviews</span>
-            </div>
+            <p className="text-xs font-mono font-semibold uppercase tracking-wider text-[var(--brand-primary)]">
+              From First Principles to Engineering Interviews
+            </p>
 
             <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--foreground)] leading-[1.12]">
               Learn computing, build real skills, and prepare for engineering careers.
             </h1>
 
             <p className="text-base sm:text-lg text-[var(--foreground-muted)] leading-relaxed font-normal">
-              Whether you are starting from zero, building your first web projects, practicing 150 DSA problems, revising 18 CS subjects, or checking your resume—StackUp keeps every step in one calm workspace.
+              Whether you are starting from zero, building your first web projects, practicing 150 DSA problems, revising 18 CS subjects, or checking your resume, StackUp keeps every step in one clear workspace.
             </p>
           </div>
 
@@ -541,7 +539,7 @@ export default function HomePage() {
                 Don&apos;t memorize 500 solutions. Master 15 patterns.
               </h2>
               <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
-                Interviews do not test memory—they test pattern recognition. Once you understand the core invariant behind a pattern, dozens of seemingly unique problems collapse into the exact same code structure.
+                Interviews do not test memory; they test pattern recognition. Once you understand the core invariant behind a pattern, dozens of seemingly unique problems collapse into the exact same code structure.
               </p>
             </div>
 
@@ -710,7 +708,7 @@ export default function HomePage() {
               Most platforms are engineered to make students feel behind. They barrage you with paywalled solution videos, fake countdown sales, and bloated 600-problem lists that trigger choice paralysis.
             </p>
             <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
-              StackUp was built as a clean, honest, highly structured alternative. Everything you need to become technically confident—from pattern recognition in algorithms to operating systems internals and resume optimization—is available here, completely free, with clear explanations.
+              StackUp was built as a clean, honest, structured alternative. Everything you need to become technically confident (from pattern recognition in algorithms to operating systems internals and resume optimization) is available here, completely free, with clear explanations.
             </p>
 
             <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4 text-xs">

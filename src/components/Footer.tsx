@@ -105,7 +105,7 @@ export default function Footer() {
           <div className="flex items-center space-x-3">
             <span suppressHydrationWarning>&copy; {new Date().getFullYear()} StackUp.</span>
           </div>
-          <div className="flex items-center space-x-5">
+          <div className="flex flex-wrap items-center gap-5">
             <Link href="/profile" className="hover:text-[var(--brand-primary)] transition-colors">
               My Learning
             </Link>
@@ -114,6 +114,12 @@ export default function Footer() {
             </Link>
             <Link href="/core-cs" className="hover:text-[var(--brand-primary)] transition-colors">
               Core CS
+            </Link>
+            <Link href="/privacy" className="hover:text-[var(--brand-primary)] transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[var(--brand-primary)] transition-colors">
+              Terms
             </Link>
           </div>
         </div>

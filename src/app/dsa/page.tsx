@@ -386,13 +386,12 @@ function DsaHubContent() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
         
         {/* Problem of the Day (POTD) Banner */}
-        <div className="bg-gradient-to-r from-[var(--surface-card)] via-[var(--surface-sunken)] to-[var(--surface-card)] p-4 sm:p-5 rounded-xl border border-[var(--border-subtle)] shadow-xs mb-6 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-amber-500/5 rounded-full blur-3xl -z-10 pointer-events-none" />
+        <div className="bg-[var(--surface-card)] p-4 sm:p-5 rounded-xl border border-[var(--border-subtle)] shadow-xs mb-6 relative overflow-hidden">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
               <div className="flex items-center space-x-2">
-                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-                  <Flame className="w-3.5 h-3.5 mr-1 fill-amber-500 text-amber-500 animate-pulse" />
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded text-xs font-semibold bg-[var(--surface-sunken)] text-[var(--brand-primary)] border border-[var(--border-subtle)]">
+                  <Flame className="w-3.5 h-3.5 mr-1 text-[var(--brand-primary)]" />
                   Problem of the Day
                 </span>
                 <span suppressHydrationWarning className="text-xs text-[var(--foreground-muted)] font-mono">

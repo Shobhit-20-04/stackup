@@ -112,6 +112,8 @@ test.describe('StackUp Browser E2E Suite', () => {
       '/login',
       '/dashboard',
       '/profile',
+      '/privacy',
+      '/terms',
       '/admin',
     ];
 

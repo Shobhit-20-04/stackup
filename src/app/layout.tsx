@@ -21,21 +21,25 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'StackUp — All-in-One Interview Preparation Platform',
+  title: 'StackUp: Technical Learning & Interview Preparation',
   description:
-    'Structured notes and quizzes across Aptitude, Core CS Subjects, and DSA, plus an ATS resume checker and AI assistant chatbot — built for real scale.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
+    'Structured notes and quizzes across Aptitude, Core CS Subjects, and DSA, plus an ATS resume checker and contextual learning assistant.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'https://stackup-zeta.vercel.app'),
+  icons: {
+    icon: '/favicon.ico',
+    shortcut: '/favicon.ico',
+  },
   openGraph: {
-    title: 'StackUp — All-in-One Interview Preparation Platform',
+    title: 'StackUp: Technical Learning & Interview Preparation',
     description: 'Master Data Structures & Algorithms, Core Computer Science, and Campus Placements.',
-    url: 'https://stackup.xyz',
+    url: process.env.NEXT_PUBLIC_APP_URL || 'https://stackup-zeta.vercel.app',
     siteName: 'StackUp',
     locale: 'en_US',
     type: 'website',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'StackUp — All-in-One Interview Preparation Platform',
+    title: 'StackUp: Technical Learning & Interview Preparation',
     description: 'Master Data Structures & Algorithms, Core Computer Science, and Campus Placements.',
   },
   robots: {
