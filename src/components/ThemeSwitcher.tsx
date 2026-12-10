@@ -16,10 +16,10 @@ export interface ThemeOption {
 export const THEMES: ThemeOption[] = [
   {
     id: 'lavender',
-    name: 'StackUp Ivory',
-    tagline: 'Warm Ivory, Periwinkle, Violet & Forest',
+    name: 'StackUp Daylight',
+    tagline: 'Soft Lavender, Deep Teal & Warm Brown',
     isDark: false,
-    palette: ['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#30613F'],
+    palette: ['#E9DEFA', '#FFFFFF', '#044E62', '#0D08CB', '#4A3932'],
   },
 ];
 
