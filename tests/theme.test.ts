@@ -157,10 +157,10 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(lavender).toBeDefined();
     expect(obsidian).toBeDefined();
 
-    // Official Palette Check: Deep Teal #044E62, Electric Indigo #0D08CB, Warm Brown #4A3932, Soft Lavender #E9DEFA, Soft Pink #FACAE7
-    expect(cosmic?.palette).toEqual(['#0B1020', '#151D35', '#044E62', '#0D08CB', '#E9DEFA']);
-    expect(lavender?.palette).toEqual(['#E9DEFA', '#FFFFFF', '#044E62', '#0D08CB', '#4A3932']);
-    expect(obsidian?.palette).toEqual(['#171210', '#251C18', '#044E62', '#FACAE7', '#0D08CB']);
+    // Strict 5-Color Palette Check: #6B8CCE, #2E0D23, #FFE9AF, #2A044A, #F07241
+    expect(cosmic?.palette).toEqual(['#2E0D23', '#2A044A', '#6B8CCE', '#F07241', '#FFE9AF']);
+    expect(lavender?.palette).toEqual(['#FFE9AF', '#2E0D23', '#2A044A', '#6B8CCE', '#F07241']);
+    expect(obsidian?.palette).toEqual(['#2A044A', '#2E0D23', '#6B8CCE', '#F07241', '#FFE9AF']);
   });
 
   it('should verify WCAG 2.2 AA / AAA contrast ratios for official brand pairs', () => {

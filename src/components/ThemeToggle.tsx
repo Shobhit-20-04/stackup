@@ -173,28 +173,28 @@ export default function ThemeToggle({
         aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
         title={isDark ? 'Switch to light theme (Shift+D)' : 'Switch to dark theme (Shift+D)'}
         onClick={toggle}
-        className="relative inline-flex h-7 w-12 sm:h-8 sm:w-14 shrink-0 cursor-pointer items-center rounded-full border border-slate-300 dark:border-[#1E2B4D] bg-slate-200/90 dark:bg-[#151D35] p-0.5 sm:p-1 transition-colors duration-200 ease-in-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] select-none group"
+        className="relative inline-flex h-7 w-12 sm:h-8 sm:w-14 shrink-0 cursor-pointer items-center rounded-full border border-[var(--border-subtle)] bg-[var(--surface-card)] p-0.5 sm:p-1 transition-colors duration-200 ease-in-out focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)] select-none group"
       >
         <span className="sr-only">Toggle dark and light theme</span>
 
         {/* Ambient track icons */}
         <div className="absolute inset-0 flex items-center justify-between px-1.5 sm:px-2 pointer-events-none">
-          <Sun className="w-3 h-3 text-amber-500 opacity-60 dark:opacity-35 transition-opacity" />
-          <Moon className="w-3 h-3 text-[#E9DEFA] opacity-35 dark:opacity-60 transition-opacity" />
+          <Sun className="w-3 h-3 text-[#F07241] opacity-70 transition-opacity" />
+          <Moon className="w-3 h-3 text-[#6B8CCE] opacity-70 transition-opacity" />
         </div>
 
         {/* Sliding Thumb */}
         <span
           className={`${
             isDark
-              ? 'translate-x-5 sm:translate-x-6 bg-[#0B1020] border-[#1E2B4D] text-[#E9DEFA] shadow-md shadow-black/30'
-              : 'translate-x-0 bg-white border-slate-200 text-amber-500 shadow-xs'
+              ? 'translate-x-5 sm:translate-x-6 bg-[#2E0D23] border-[#6B8CCE] text-[#FFE9AF]'
+              : 'translate-x-0 bg-[#FFE9AF] border-[#2A044A] text-[#F07241]'
           } pointer-events-none relative inline-flex h-5.5 w-5.5 sm:h-6 sm:w-6 items-center justify-center rounded-full border transform transition-transform duration-200 ease-in-out group-hover:scale-105`}
         >
           {isDark ? (
-            <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#E9DEFA]" />
+            <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFE9AF]" />
           ) : (
-            <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-amber-500" />
+            <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F07241]" />
           )}
         </span>
       </button>
