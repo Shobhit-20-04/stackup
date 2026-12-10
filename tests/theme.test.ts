@@ -157,10 +157,10 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(lavender).toBeDefined();
     expect(obsidian).toBeDefined();
 
-    // Strict 5-Color Palette Check: #6B8CCE, #2E0D23, #FFE9AF, #2A044A, #F07241
-    expect(cosmic?.palette).toEqual(['#2E0D23', '#2A044A', '#6B8CCE', '#F07241', '#FFE9AF']);
-    expect(lavender?.palette).toEqual(['#FFE9AF', '#2E0D23', '#2A044A', '#6B8CCE', '#F07241']);
-    expect(obsidian?.palette).toEqual(['#2A044A', '#2E0D23', '#6B8CCE', '#F07241', '#FFE9AF']);
+    // Strict 5-Color Palette Check: #6B8CCE, #2E0D23, #F8F6F2, #2A044A, #30613F
+    expect(cosmic?.palette).toEqual(['#2E0D23', '#2A044A', '#6B8CCE', '#30613F', '#F8F6F2']);
+    expect(lavender?.palette).toEqual(['#F8F6F2', '#2E0D23', '#2A044A', '#6B8CCE', '#30613F']);
+    expect(obsidian?.palette).toEqual(['#2A044A', '#2E0D23', '#6B8CCE', '#30613F', '#F8F6F2']);
   });
 
   it('should verify WCAG 2.2 AA / AAA contrast ratios for official brand pairs', () => {

@@ -179,22 +179,22 @@ export default function ThemeToggle({
 
         {/* Ambient track icons */}
         <div className="absolute inset-0 flex items-center justify-between px-1.5 sm:px-2 pointer-events-none">
-          <Sun className="w-3 h-3 text-[#F07241] opacity-70 transition-opacity" />
-          <Moon className="w-3 h-3 text-[#6B8CCE] opacity-70 transition-opacity" />
+          <Sun className="w-3 h-3 text-[#30613F] opacity-75 transition-opacity" />
+          <Moon className="w-3 h-3 text-[#6B8CCE] opacity-75 transition-opacity" />
         </div>
 
         {/* Sliding Thumb */}
         <span
           className={`${
             isDark
-              ? 'translate-x-5 sm:translate-x-6 bg-[#2E0D23] border-[#6B8CCE] text-[#FFE9AF]'
-              : 'translate-x-0 bg-[#FFE9AF] border-[#2A044A] text-[#F07241]'
+              ? 'translate-x-5 sm:translate-x-6 bg-[#2E0D23] border-[#6B8CCE] text-[#F8F6F2]'
+              : 'translate-x-0 bg-[#F8F6F2] border-[#2A044A] text-[#30613F]'
           } pointer-events-none relative inline-flex h-5.5 w-5.5 sm:h-6 sm:w-6 items-center justify-center rounded-full border transform transition-transform duration-200 ease-in-out group-hover:scale-105`}
         >
           {isDark ? (
-            <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FFE9AF]" />
+            <Moon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F8F6F2]" />
           ) : (
-            <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#F07241]" />
+            <Sun className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#30613F]" />
           )}
         </span>
       </button>
