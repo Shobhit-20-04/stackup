@@ -190,29 +190,29 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 1. HERO MASTHEAD: FOCUSED TECHNICAL LEARNING                      */}
       {/* ================================================================= */}
-      <header className="border-b border-[var(--border-subtle)] bg-white pt-14 pb-16 sm:pt-18 sm:pb-20">
+      <header className="border-b border-[var(--border-subtle)] bg-[var(--surface-sunken)]/20 pt-16 pb-18 sm:pt-20 sm:pb-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           
           <div className="max-w-3xl space-y-4">
-            <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded-sm text-xs font-semibold bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+            <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full text-xs font-semibold bg-[#D6EEE6] text-[#103F45] border border-[#A7D7C5]/50">
               <Sparkles className="w-3.5 h-3.5" />
               <span>From First Principles to Engineering Interviews</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl lg:text-[3.5rem] font-extrabold tracking-tight text-[#0F172A] leading-[1.1]">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-[var(--foreground)] leading-[1.12]">
               Learn computing, build real skills, and prepare for engineering careers.
             </h1>
 
-            <p className="text-base sm:text-lg text-[#475569] leading-relaxed font-normal">
-              Whether you are starting from zero, building your first web projects, practicing 150 DSA problems, revising 18 CS subjects, or checking your resume—StackUp keeps every step in one clear workspace.
+            <p className="text-base sm:text-lg text-[var(--foreground-muted)] leading-relaxed font-normal">
+              Whether you are starting from zero, building your first web projects, practicing 150 DSA problems, revising 18 CS subjects, or checking your resume—StackUp keeps every step in one calm workspace.
             </p>
           </div>
 
           {/* Primary Action Row */}
-          <div className="flex flex-wrap items-center gap-3 pt-1">
+          <div className="flex flex-wrap items-center gap-3 pt-2">
             <Link
               href="/learn"
-              className="px-5 py-2.5 rounded-md font-semibold text-sm text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors flex items-center space-x-2 cursor-pointer"
+              className="px-6 py-3 rounded-xl font-bold text-sm text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all flex items-center space-x-2 shadow-xs cursor-pointer"
             >
               <span>Start Learning Path</span>
               <ArrowRight className="w-4 h-4 ml-0.5" />
@@ -220,41 +220,41 @@ export default function HomePage() {
 
             <Link
               href="/practice/potd"
-              className="px-4 py-2.5 rounded-md font-semibold text-sm text-[#0F172A] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors flex items-center space-x-2"
+              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
             >
-              <Flame className="w-4 h-4 text-[#1D4ED8]" />
+              <Flame className="w-4 h-4 fill-amber-400 text-amber-400" />
               <span>Today&apos;s Challenge (POTD)</span>
             </Link>
 
             <Link
               href="/dsa"
-              className="px-4 py-2.5 rounded-md font-semibold text-sm text-[#0F172A] bg-white hover:bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors flex items-center space-x-2"
+              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all flex items-center space-x-2 shadow-2xs"
             >
-              <Code2 className="w-4 h-4 text-[#1D4ED8]" />
+              <Code2 className="w-4 h-4 text-emerald-500" />
               <span>150 DSA Problems</span>
             </Link>
 
             <Link
               href="/projects"
-              className="px-4 py-2.5 rounded-md font-semibold text-sm text-[#475569] hover:text-[#0F172A] hover:bg-[#F3F4F6] transition-colors flex items-center space-x-2"
+              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-all flex items-center space-x-2"
             >
               <span>Projects</span>
             </Link>
 
             <Link
               href="/resume-checker"
-              className="px-4 py-2.5 rounded-md font-semibold text-sm text-[#475569] hover:text-[#0F172A] hover:bg-[#F3F4F6] transition-colors flex items-center space-x-2"
+              className="px-5 py-3 rounded-xl font-bold text-sm text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)] transition-all flex items-center space-x-2"
             >
-              <FileCheck2 className="w-4 h-4 text-[#1D4ED8]" />
+              <FileCheck2 className="w-4 h-4 text-amber-500" />
               <span>ATS Resume Evaluator</span>
             </Link>
           </div>
 
           {/* Returning Learner Continuation OR First-Time Entry */}
           {returningContext.hasProgress ? (
-            <div className="p-4 rounded-md border border-[#E2E8F0] bg-[#FAFAFB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-[#475569]">
-                <span className="font-bold text-[#0F172A]">Pick up where you left off: </span>
+            <div className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-[var(--foreground-muted)]">
+                <span className="font-bold text-[var(--foreground)]">Pick up where you left off: </span>
                 {returningContext.solvedCount > 0 && <span>{returningContext.solvedCount} DSA solved · </span>}
                 {returningContext.readCount > 0 && <span>{returningContext.readCount} topics reviewed · </span>}
                 {returningContext.recommendedStage && <span>Recommended Stage {returningContext.recommendedStage}</span>}
@@ -263,21 +263,21 @@ export default function HomePage() {
                 {returningContext.lastProblemId && (
                   <Link
                     href={`/dsa?problem=${returningContext.lastProblemId}`}
-                    className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1D4ED8] text-white hover:bg-[#1E40AF]"
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[var(--brand-primary)] text-white hover:opacity-90"
                   >
                     Resume Last Problem
                   </Link>
                 )}
                 <Link
                   href="/dashboard"
-                  className="px-3 py-1.5 rounded-md text-xs font-semibold border border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#CBD5E1]"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold border border-[var(--border-subtle)] bg-[var(--surface-sunken)] text-[var(--foreground)]"
                 >
                   Open Workspace
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-4 border border-[#E2E8F0] rounded-md divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] bg-white">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
               {[
                 { label: 'Complete Beginner', sub: 'Start with Digital Foundations', href: '/learn' },
                 { label: 'Coding & DSA', sub: '150 problems & Judge0 IDE', href: '/dsa' },
@@ -287,27 +287,27 @@ export default function HomePage() {
                 <Link
                   key={entry.label}
                   href={entry.href}
-                  className="p-4 hover:bg-[#FAFAFB] transition-colors group"
+                  className="p-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[var(--brand-primary)]/50 transition-colors"
                 >
-                  <div className="text-xs font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors">{entry.label}</div>
-                  <div className="text-[11px] text-[#475569] mt-0.5">{entry.sub}</div>
+                  <div className="text-xs font-bold text-[var(--foreground)]">{entry.label}</div>
+                  <div className="text-[11px] text-[var(--foreground-muted)] mt-0.5">{entry.sub}</div>
                 </Link>
               ))}
             </div>
           )}
 
           {/* Quality Proof Reassurance */}
-          <div className="pt-1 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[#475569]">
+          <div className="pt-2 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-[var(--foreground-muted)]">
             <div className="flex items-center space-x-1.5">
-              <Check className="w-4 h-4 text-[#1D4ED8]" />
+              <Check className="w-4 h-4 text-emerald-500" />
               <span>150 Curated Problems (NeetCode &amp; Striver SDE Sheet)</span>
             </div>
             <div className="flex items-center space-x-1.5">
-              <Check className="w-4 h-4 text-[#1D4ED8]" />
+              <Check className="w-4 h-4 text-emerald-500" />
               <span>235 Topics with Comprehensive Notes &amp; 710 MCQs</span>
             </div>
             <div className="flex items-center space-x-1.5">
-              <Check className="w-4 h-4 text-[#1D4ED8]" />
+              <Check className="w-4 h-4 text-emerald-500" />
               <span>100% Free · Open-Source · Zero Paywalls</span>
             </div>
           </div>
@@ -318,32 +318,32 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 2. PROBLEM OF THE DAY (POTD) LIVE SHOWCASE                        */}
       {/* ================================================================= */}
-      <section className="py-12 sm:py-14 border-b border-[#E2E8F0] bg-[#FAFAFB]">
+      <section className="py-12 sm:py-16 border-b border-[var(--border-subtle)] bg-[var(--surface-card)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
-          <div className="p-6 sm:p-8 rounded-md border border-[#E2E8F0] bg-white relative overflow-hidden space-y-6">
+          <div className="p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-sunken)]/40 relative overflow-hidden space-y-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               
               <div className="space-y-1">
                 <div className="flex items-center space-x-2">
-                  <span className="inline-flex items-center space-x-1 text-xs font-bold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-sm border border-[#BFDBFE]">
-                    <Flame className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                  <span className="inline-flex items-center space-x-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                    <Flame className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                     <span>Daily Deliberate Practice</span>
                   </span>
-                  <span className="text-xs font-mono text-[#64748B]">
+                  <span className="text-xs font-mono text-[var(--foreground-muted)]">
                     Asia/Kolkata (IST)
                   </span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[#0F172A]">
+                <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--foreground)]">
                   Today&apos;s Challenge: #{potd.id.replace('dsa-', '')}. {potd.title}
                 </h2>
               </div>
 
               {countdownText && (
-                <div className="flex items-center space-x-2 px-3 py-1.5 rounded-md border border-[#E2E8F0] bg-[#FAFAFB] self-start md:self-auto text-xs">
-                  <Clock className="w-4 h-4 text-[#1D4ED8]" />
-                  <span className="text-[#475569]">Resets in:</span>
-                  <span className="font-mono font-bold text-[#0F172A]">{countdownText}</span>
+                <div className="flex items-center space-x-2 px-3 py-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] self-start md:self-auto text-xs">
+                  <Clock className="w-4 h-4 text-[#4F46E5]" />
+                  <span className="text-[var(--foreground-muted)]">Resets in:</span>
+                  <span className="font-mono font-bold text-[var(--foreground)]">{countdownText}</span>
                 </div>
               )}
             </div>
@@ -352,29 +352,29 @@ export default function HomePage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
               <div className="lg:col-span-8 space-y-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-sm uppercase border ${
+                  <span className={`text-xs font-bold px-2.5 py-0.5 rounded-full uppercase ${
                     potd.difficulty === 'Easy'
-                      ? 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
+                      ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
                       : potd.difficulty === 'Medium'
-                      ? 'bg-[#F8FAFC] text-[#0F172A] border-[#CBD5E1]'
-                      : 'bg-rose-50 text-rose-700 border-rose-200'
+                      ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20'
+                      : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20'
                   }`}>
                     {potd.difficulty}
                   </span>
-                  <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-sm bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
+                  <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20">
                     Pattern: {potd.pattern_tag}
                   </span>
                   {potd.companies?.slice(0, 3).map((comp) => (
                     <span
                       key={comp}
-                      className="text-xs px-2 py-0.5 rounded-sm bg-[#FAFAFB] text-[#475569] border border-[#E2E8F0]"
+                      className="text-xs px-2 py-0.5 rounded bg-[var(--surface-card)] text-[var(--foreground-muted)] border border-[var(--border-subtle)]"
                     >
                       {comp}
                     </span>
                   ))}
                 </div>
 
-                <p className="text-xs sm:text-sm text-[#475569] leading-relaxed line-clamp-2">
+                <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed line-clamp-2">
                   {potd.summary || potd.description.slice(0, 160) + '...'}
                 </p>
               </div>
@@ -382,7 +382,7 @@ export default function HomePage() {
               <div className="lg:col-span-4 flex flex-wrap md:flex-nowrap items-center justify-start lg:justify-end gap-3">
                 <Link
                   href="/practice/potd"
-                  className="px-4 py-2.5 rounded-md text-xs font-semibold text-[#0F172A] bg-white hover:bg-[#FAFAFB] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors flex items-center space-x-1.5"
+                  className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-colors flex items-center space-x-1.5"
                 >
                   <span>POTD Calendar &amp; Hints</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -390,7 +390,7 @@ export default function HomePage() {
 
                 <Link
                   href={`/dsa?problem=${potd.id}`}
-                  className="px-4 py-2.5 rounded-md text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors flex items-center space-x-2"
+                  className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all flex items-center space-x-2 shadow-xs"
                 >
                   <Code2 className="w-4 h-4" />
                   <span>Solve in IDE</span>
@@ -407,46 +407,46 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 3. FOUR FOUNDATIONAL PILLARS OF PREPARATION                       */}
       {/* ================================================================= */}
-      <section className="py-16 sm:py-20 border-b border-[#E2E8F0] bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <section className="py-16 sm:py-24 border-b border-[var(--border-subtle)] bg-[var(--background)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           <div className="max-w-2xl space-y-2">
-            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#1D4ED8]">
+            <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#103F45] dark:text-[#D6EEE6]">
               Platform Architecture // Complete Curriculum
             </span>
-            <h2 className="text-2xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+            <h2 className="text-2xl sm:text-4xl font-extrabold text-[var(--foreground)] tracking-tight">
               Four pillars. Zero gaps in your preparation.
             </h2>
-            <p className="text-sm text-[#475569] leading-relaxed">
+            <p className="text-sm text-[var(--foreground-muted)] leading-relaxed">
               Every major phase of technical screening and engineering recruitment is integrated into one cohesive workspace.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border border-[#E2E8F0] rounded-md divide-y md:divide-y-0 md:divide-x divide-[#E2E8F0] bg-white">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             
             {/* Pillar 1: DSA Practice */}
-            <div className="p-6 hover:bg-[#FAFAFB] transition-colors flex flex-col justify-between space-y-4 group">
+            <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[#103F45]/50 transition-all flex flex-col justify-between space-y-4 group">
               <div className="space-y-3">
-                <div className="w-9 h-9 rounded-sm bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center font-bold">
-                  <Code2 className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold">
+                  <Code2 className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-mono font-bold text-[#1D4ED8] uppercase tracking-wider">
+                  <span className="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
                     Pillar 01
                   </span>
-                  <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors">
+                  <h3 className="text-lg font-bold text-[var(--foreground)] group-hover:text-[#4F46E5] transition-colors">
                     DSA Practice Hub
                   </h3>
                 </div>
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                   150 high-yield problems grouped by 15 algorithmic patterns. Starter code in 4 languages, multi-language solutions, test cases, and Striver SDE sheet alignment.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E8F0]">
+              <div className="pt-4 border-t border-[var(--border-subtle)]">
                 <Link
                   href="/dsa"
-                  className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1"
+                  className="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline flex items-center space-x-1"
                 >
                   <span>Explore 150 Problems</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -455,28 +455,28 @@ export default function HomePage() {
             </div>
 
             {/* Pillar 2: Core Computer Science */}
-            <div className="p-6 hover:bg-[#FAFAFB] transition-colors flex flex-col justify-between space-y-4 group">
+            <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[#103F45]/50 transition-all flex flex-col justify-between space-y-4 group">
               <div className="space-y-3">
-                <div className="w-9 h-9 rounded-sm bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center font-bold">
-                  <Cpu className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center font-bold">
+                  <Cpu className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-mono font-bold text-[#1D4ED8] uppercase tracking-wider">
+                  <span className="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                     Pillar 02
                   </span>
-                  <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors">
+                  <h3 className="text-lg font-bold text-[var(--foreground)] group-hover:text-[#4F46E5] transition-colors">
                     Core CS &amp; Systems
                   </h3>
                 </div>
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                   15 engineering subjects including Operating Systems, DBMS, Computer Networks, System Design, and COA. 235 comprehensive topic notes and 710 practice questions.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E8F0]">
+              <div className="pt-4 border-t border-[var(--border-subtle)]">
                 <Link
                   href="/core-cs"
-                  className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1"
+                  className="text-xs font-bold text-sky-600 dark:text-sky-400 hover:underline flex items-center space-x-1"
                 >
                   <span>Browse 15 Subjects</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -485,28 +485,28 @@ export default function HomePage() {
             </div>
 
             {/* Pillar 3: Aptitude Hub */}
-            <div className="p-6 hover:bg-[#FAFAFB] transition-colors flex flex-col justify-between space-y-4 group">
+            <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[#103F45]/50 transition-all flex flex-col justify-between space-y-4 group">
               <div className="space-y-3">
-                <div className="w-9 h-9 rounded-sm bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center font-bold">
-                  <BrainCircuit className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center font-bold">
+                  <BrainCircuit className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-mono font-bold text-[#1D4ED8] uppercase tracking-wider">
+                  <span className="text-[11px] font-mono font-bold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
                     Pillar 03
                   </span>
-                  <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors">
+                  <h3 className="text-lg font-bold text-[var(--foreground)] group-hover:text-[#4F46E5] transition-colors">
                     Aptitude Drills
                   </h3>
                 </div>
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                   Pass campus screening rounds with dedicated modules in Quantitative Aptitude, Logical Reasoning, Verbal Ability, and Spatial Reasoning with timed quiz modes.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E8F0]">
+              <div className="pt-4 border-t border-[var(--border-subtle)]">
                 <Link
                   href="/aptitude"
-                  className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1"
+                  className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center space-x-1"
                 >
                   <span>Practice Aptitude</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -515,28 +515,28 @@ export default function HomePage() {
             </div>
 
             {/* Pillar 4: ATS Resume Evaluator */}
-            <div className="p-6 hover:bg-[#FAFAFB] transition-colors flex flex-col justify-between space-y-4 group">
+            <div className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[#103F45]/50 transition-all flex flex-col justify-between space-y-4 group">
               <div className="space-y-3">
-                <div className="w-9 h-9 rounded-sm bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] flex items-center justify-center font-bold">
-                  <FileCheck2 className="w-4 h-4" />
+                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+                  <FileCheck2 className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] font-mono font-bold text-[#1D4ED8] uppercase tracking-wider">
+                  <span className="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
                     Pillar 04
                   </span>
-                  <h3 className="text-lg font-bold text-[#0F172A] group-hover:text-[#1D4ED8] transition-colors">
+                  <h3 className="text-lg font-bold text-[var(--foreground)] group-hover:text-[#4F46E5] transition-colors">
                     ATS Resume Evaluator
                   </h3>
                 </div>
-                <p className="text-xs text-[#475569] leading-relaxed">
+                <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                   Upload your engineering resume for instant scoring across 10 dimensions, target role matching, missing keyword detection, and quantifiable STAR bullet rewriting.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-[#E2E8F0]">
+              <div className="pt-4 border-t border-[var(--border-subtle)]">
                 <Link
                   href="/resume-checker"
-                  className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1"
+                  className="text-xs font-bold text-amber-600 dark:text-amber-400 hover:underline flex items-center space-x-1"
                 >
                   <span>Score Your Resume</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -552,25 +552,25 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 4. INTERACTIVE ALGORITHMIC PATTERNS EXPLORER                      */}
       {/* ================================================================= */}
-      <section className="py-16 sm:py-20 border-b border-[#E2E8F0] bg-[#FAFAFB]">
+      <section className="py-16 sm:py-24 border-b border-[var(--border-subtle)] bg-[var(--surface-sunken)]/20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#1D4ED8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#103F45] dark:text-[#D6EEE6]">
                 Pattern-Driven Learning // Algorithms
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight">
                 Don&apos;t memorize 500 solutions. Master 15 patterns.
               </h2>
-              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
                 Interviews do not test memory—they test pattern recognition. Once you understand the core invariant behind a pattern, dozens of seemingly unique problems collapse into the exact same code structure.
               </p>
             </div>
 
             <Link
               href="/dsa"
-              className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1 shrink-0"
+              className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center space-x-1 shrink-0"
             >
               <span>View All 15 Patterns in DSA Hub</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -581,23 +581,23 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             
             {/* Pattern Tabs Column */}
-            <div className="lg:col-span-5 border border-[#E2E8F0] rounded-md divide-y divide-[#E2E8F0] bg-white">
+            <div className="lg:col-span-5 space-y-2">
               {FEATURED_PATTERNS.map((p, idx) => (
                 <button
                   key={p.name}
                   type="button"
                   onClick={() => setActivePatternIndex(idx)}
-                  className={`w-full text-left p-4 transition-colors cursor-pointer flex items-center justify-between ${
+                  className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer flex items-center justify-between ${
                     activePatternIndex === idx
-                      ? 'bg-[#EFF6FF] text-[#0F172A] border-l-2 border-l-[#1D4ED8]'
-                      : 'bg-white hover:bg-[#FAFAFB] text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-[var(--surface-card)] border-[#103F45] shadow-xs text-[var(--foreground)]'
+                      : 'bg-transparent border-transparent hover:bg-[var(--surface-card)]/50 text-[var(--foreground-muted)] hover:text-[var(--foreground)]'
                   }`}
                 >
                   <div className="space-y-0.5">
-                    <div className={`text-sm font-bold ${activePatternIndex === idx ? 'text-[#1D4ED8]' : 'text-[#0F172A]'}`}>{p.name}</div>
-                    <div className="text-xs text-[#475569] line-clamp-1">{p.sampleTitle}</div>
+                    <div className="text-sm font-bold">{p.name}</div>
+                    <div className="text-xs text-[var(--foreground-muted)] line-clamp-1">{p.sampleTitle}</div>
                   </div>
-                  <ChevronRight className={`w-4 h-4 transition-transform ${activePatternIndex === idx ? 'text-[#1D4ED8] translate-x-1' : 'opacity-40'}`} />
+                  <ChevronRight className={`w-4 h-4 transition-transform ${activePatternIndex === idx ? 'text-[#4F46E5] translate-x-1' : 'opacity-40'}`} />
                 </button>
               ))}
             </div>
@@ -606,37 +606,37 @@ export default function HomePage() {
             {(() => {
               const active = FEATURED_PATTERNS[activePatternIndex];
               return (
-                <div className="lg:col-span-7 p-6 sm:p-8 rounded-md border border-[#E2E8F0] bg-white space-y-6">
+                <div className="lg:col-span-7 p-6 sm:p-8 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] shadow-xs space-y-6">
                   <div className="space-y-2">
-                    <div className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-sm border border-[#BFDBFE]">
+                    <div className="inline-flex items-center space-x-2 text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded border border-emerald-500/20">
                       <span>Pattern Invariant</span>
                     </div>
-                    <h3 className="text-xl font-bold text-[#0F172A]">
+                    <h3 className="text-xl font-bold text-[var(--foreground)]">
                       {active.name} Pattern
                     </h3>
-                    <p className="text-sm text-[#475569] leading-relaxed">
+                    <p className="text-sm text-[var(--foreground-muted)] leading-relaxed">
                       {active.description}
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-sm bg-[#FAFAFB] border border-[#E2E8F0] space-y-2">
-                    <span className="text-xs font-bold text-[#0F172A] block">
+                  <div className="p-4 rounded-xl bg-[var(--surface-sunken)] border border-[var(--border-subtle)] space-y-2">
+                    <span className="text-xs font-bold text-[var(--foreground)] block">
                       Core Mental Model:
                     </span>
-                    <p className="text-xs text-[#475569] leading-relaxed font-mono">
+                    <p className="text-xs text-[var(--foreground-muted)] leading-relaxed font-mono">
                       {active.keyInvariant}
                     </p>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[#E2E8F0]">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-[var(--border-subtle)]">
                     <div>
-                      <span className="text-[11px] text-[#475569] block">Representative Problem:</span>
-                      <span className="text-sm font-bold text-[#0F172A]">{active.sampleTitle}</span>
+                      <span className="text-[11px] text-[var(--foreground-muted)] block">Representative Problem:</span>
+                      <span className="text-sm font-bold text-[var(--foreground)]">{active.sampleTitle}</span>
                     </div>
 
                     <Link
                       href={`/dsa?problem=${active.sampleProblemId}`}
-                      className="px-4 py-2.5 rounded-md text-xs font-semibold text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors flex items-center space-x-1.5 self-start sm:self-auto cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all flex items-center space-x-1.5 self-start sm:self-auto cursor-pointer"
                     >
                       <Code2 className="w-4 h-4" />
                       <span>Solve Pattern in IDE</span>
@@ -655,53 +655,53 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 5. HIGH-FREQUENCY CORE CS TOPIC SNEAK PEEK                        */}
       {/* ================================================================= */}
-      <section className="py-16 sm:py-20 border-b border-[#E2E8F0] bg-white">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      <section className="py-16 sm:py-24 border-b border-[var(--border-subtle)] bg-[var(--background)]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
-              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#1D4ED8]">
+              <span className="text-xs font-mono font-bold uppercase tracking-wider text-[#103F45] dark:text-[#D6EEE6]">
                 Core Computer Science // Interview Revision
               </span>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--foreground)] tracking-tight">
                 High-frequency questions asked in technical rounds.
               </h2>
-              <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
                 Technical interviews test beyond coding syntax. Review complete chapter notes with architectural diagrams, tradeoffs, and exam MCQs across 15 engineering disciplines.
               </p>
             </div>
 
             <Link
               href="/core-cs"
-              className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1 shrink-0"
+              className="text-xs font-bold text-[#4F46E5] hover:underline flex items-center space-x-1 shrink-0"
             >
               <span>Explore All 235 Topics</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {CORE_CS_HIGHLIGHTS.map((item, idx) => (
               <div
                 key={idx}
-                className="p-5 rounded-md border border-[#E2E8F0] bg-white hover:border-[#1D4ED8] transition-colors space-y-3 flex flex-col justify-between"
+                className="p-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] hover:border-[#103F45]/50 transition-all space-y-3 flex flex-col justify-between"
               >
                 <div className="space-y-2">
-                  <span className="text-[11px] font-mono font-bold text-[#1D4ED8] uppercase tracking-wider">
+                  <span className="text-[11px] font-mono font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">
                     {item.subject}
                   </span>
-                  <h3 className="text-base font-bold text-[#0F172A]">
+                  <h3 className="text-base font-bold text-[var(--foreground)]">
                     {item.topic}
                   </h3>
-                  <p className="text-xs text-[#475569] leading-relaxed">
+                  <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
                     {item.insight}
                   </p>
                 </div>
 
-                <div className="pt-3 border-t border-[#E2E8F0]">
+                <div className="pt-3 border-t border-[var(--border-subtle)]">
                   <Link
                     href={item.href}
-                    className="text-xs font-bold text-[#1D4ED8] hover:underline flex items-center space-x-1"
+                    className="text-xs font-bold text-[#103F45] dark:text-[#D6EEE6] hover:underline flex items-center space-x-1"
                   >
                     <span>Read Full Revision Notes</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -717,27 +717,27 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 6. A GENUINE NOTE FROM THE CREATOR                                */}
       {/* ================================================================= */}
-      <section className="py-16 sm:py-20 border-b border-[#E2E8F0] bg-[#FAFAFB]">
+      <section className="py-16 sm:py-20 border-b border-[var(--border-subtle)] bg-[var(--surface-sunken)]/20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="p-8 sm:p-10 rounded-md border border-[#E2E8F0] bg-white space-y-4">
+          <div className="p-8 sm:p-10 rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface-card)] space-y-4">
             
-            <div className="flex items-center space-x-2 text-xs font-mono font-bold text-[#1D4ED8] uppercase tracking-wider">
+            <div className="flex items-center space-x-2 text-xs font-mono font-bold text-[#103F45] dark:text-[#D6EEE6] uppercase tracking-wider">
               <span>Why StackUp Exists</span>
             </div>
 
-            <h3 className="text-xl sm:text-2xl font-bold text-[#0F172A]">
+            <h3 className="text-xl sm:text-2xl font-bold text-[var(--foreground)]">
               &quot;Interview preparation should reduce anxiety, not create it.&quot;
             </h3>
 
-            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
               Most platforms are engineered to make students feel behind. They barrage you with paywalled solution videos, fake countdown sales, and bloated 600-problem lists that trigger choice paralysis.
             </p>
-            <p className="text-xs sm:text-sm text-[#475569] leading-relaxed">
+            <p className="text-xs sm:text-sm text-[var(--foreground-muted)] leading-relaxed">
               StackUp was built as a clean, honest, highly structured alternative. Everything you need to become technically confident—from pattern recognition in algorithms to operating systems internals and resume optimization—is available here, completely free, with clear explanations.
             </p>
 
-            <div className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-4 text-xs">
-              <span className="text-[#475569]">
+            <div className="pt-4 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-4 text-xs">
+              <span className="text-[var(--foreground-muted)]">
                 Built by Shobhit &bull; Free, independent, and open source.
               </span>
 
@@ -746,7 +746,7 @@ export default function HomePage() {
                   href="https://github.com/Shobhit-20-04/stackup"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 text-[#0F172A] hover:text-[#1D4ED8] font-bold transition-colors"
+                  className="inline-flex items-center space-x-1.5 text-[var(--foreground)] hover:text-[#4F46E5] font-bold transition-colors"
                 >
                   <GithubIcon className="w-4 h-4" />
                   <span>GitHub Repository</span>
@@ -754,7 +754,7 @@ export default function HomePage() {
                 <span>&bull;</span>
                 <Link
                   href="/dashboard"
-                  className="text-[#1D4ED8] hover:underline font-bold"
+                  className="text-[#4F46E5] hover:underline font-bold"
                 >
                   Student Workspace
                 </Link>
@@ -768,30 +768,30 @@ export default function HomePage() {
       {/* ================================================================= */}
       {/* 7. HOW PROGRESS WORKS & NEXT STEP                                 */}
       {/* ================================================================= */}
-      <section className="py-14 bg-white text-center border-t border-[#E2E8F0]">
+      <section className="py-14 bg-[var(--background)] text-center border-t border-[var(--border-subtle)]">
         <div className="max-w-2xl mx-auto px-4 space-y-4">
-          <h4 className="text-lg font-bold text-[#0F172A]">
+          <h4 className="text-lg font-bold text-[var(--foreground)]">
             How StackUp tracks real progress
           </h4>
-          <p className="text-xs text-[#475569] leading-relaxed">
+          <p className="text-xs text-[var(--foreground-muted)] leading-relaxed">
             Opening a page never counts as mastery. Progress updates only when you mark a topic reviewed, pass practice quizzes, pass Judge0 test cases, or complete SM-2 spaced repetition reviews.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               href="/learn"
-              className="px-4 py-2.5 rounded-md font-semibold text-xs text-white bg-[#1D4ED8] hover:bg-[#1E40AF] transition-colors"
+              className="px-5 py-2.5 rounded-xl font-bold text-xs text-white bg-[#4F46E5] hover:bg-[#4338CA] transition-all shadow-xs"
             >
               Start Guided Roadmap
             </Link>
             <Link
               href="/dsa"
-              className="px-4 py-2.5 rounded-md font-semibold text-xs text-[#0F172A] bg-white hover:bg-[#FAFAFB] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors"
+              className="px-5 py-2.5 rounded-xl font-bold text-xs text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all"
             >
               150 DSA Sheet
             </Link>
             <Link
               href="/projects"
-              className="px-4 py-2.5 rounded-md font-semibold text-xs text-[#0F172A] bg-white hover:bg-[#FAFAFB] border border-[#E2E8F0] hover:border-[#CBD5E1] transition-colors"
+              className="px-5 py-2.5 rounded-xl font-bold text-xs text-[var(--foreground)] bg-[var(--surface-card)] hover:bg-[var(--surface-sunken)] border border-[var(--border-subtle)] transition-all"
             >
               Practical Projects
             </Link>

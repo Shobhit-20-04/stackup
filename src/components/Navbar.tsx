@@ -248,7 +248,7 @@ export default function Navbar() {
               </button>
 
               {openDropdown === 'explore' && (
-                <div className="absolute left-0 mt-2 w-72 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-md z-50">
+                <div className="absolute left-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
                   {exploreLinks.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname.startsWith(item.href);
@@ -294,7 +294,7 @@ export default function Navbar() {
               </button>
 
               {openDropdown === 'practice' && (
-                <div className="absolute left-0 mt-2 w-72 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-md z-50">
+                <div className="absolute left-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
                   {practiceLinks.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname.startsWith(item.href);
@@ -309,12 +309,12 @@ export default function Navbar() {
                             : 'text-[var(--foreground-muted)] hover:text-[var(--foreground)] hover:bg-[var(--surface-sunken)]/70'
                         }`}
                       >
-                        <Icon className="w-4 h-4 shrink-0 mt-0.5 text-[var(--brand-primary)]" />
+                        <Icon className={`w-4 h-4 shrink-0 mt-0.5 ${item.isBadge ? 'text-amber-500' : 'text-[var(--brand-primary)]'}`} />
                         <div className="flex-1">
                           <div className="font-semibold text-[var(--foreground)] flex items-center justify-between">
                             <span>{item.name}</span>
                             {item.isBadge && (
-                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-sm bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE] uppercase">
+                              <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20 uppercase">
                                 Daily
                               </span>
                             )}
@@ -359,7 +359,7 @@ export default function Navbar() {
               </button>
 
               {openDropdown === 'career' && (
-                <div className="absolute right-0 mt-2 w-72 rounded-md border border-[var(--border-subtle)] bg-[var(--surface-card)] p-1.5 shadow-md z-50">
+                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-[var(--border-subtle)] bg-[var(--surface-card)] p-2 shadow-lg backdrop-blur-md z-50">
                   {careerLinks.map((item) => {
                     const Icon = item.icon;
                     const isActive = pathname.startsWith(item.href);
