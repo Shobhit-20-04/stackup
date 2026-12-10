@@ -82,18 +82,18 @@ describe('Theme Toggle & Mode Switching', () => {
     delete (globalThis as any).CustomEvent;
   });
 
-  it('should have predefined curated color palettes', () => {
-    expect(THEMES).toHaveLength(3);
-    expect(THEMES.map((t) => t.id)).toEqual(['cosmic', 'lavender', 'obsidian']);
+  it('should have only the light curated color palette', () => {
+    expect(THEMES).toHaveLength(1);
+    expect(THEMES.map((t) => t.id)).toEqual(['lavender']);
   });
 
-  it('should default to dark theme when no attribute or localStorage is set', () => {
+  it('should always resolve to light theme (dark mode removed)', () => {
     const active = getActiveTheme();
-    expect(active.isDark).toBe(true);
-    expect(active.themeId).toBe('cosmic');
+    expect(active.isDark).toBe(false);
+    expect(active.themeId).toBe('lavender');
   });
 
-  it('should toggle to light mode properly via setThemeMode', () => {
+  it('should enforce light mode via setThemeMode', () => {
     setThemeMode('light');
 
     expect(docElement.getAttribute('data-theme')).toBe('lavender');
@@ -106,24 +106,19 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(active.themeId).toBe('lavender');
   });
 
-  it('should toggle back to dark mode properly via setThemeMode', () => {
-    // First set light
-    setThemeMode('light');
-    expect(getActiveTheme().isDark).toBe(false);
-
-    // Then toggle back to dark
+  it('should keep light mode active even if dark is passed to setThemeMode', () => {
     setThemeMode('dark');
-    expect(docElement.getAttribute('data-theme')).toBe('cosmic');
-    expect(docElement.classList.contains('dark')).toBe(true);
-    expect(docElement.classList.contains('light')).toBe(false);
-    expect(mockStorage['stackup-theme']).toBe('cosmic');
+    expect(docElement.getAttribute('data-theme')).toBe('lavender');
+    expect(docElement.classList.contains('light')).toBe(true);
+    expect(docElement.classList.contains('dark')).toBe(false);
+    expect(mockStorage['stackup-theme']).toBe('lavender');
 
     const active = getActiveTheme();
-    expect(active.isDark).toBe(true);
-    expect(active.themeId).toBe('cosmic');
+    expect(active.isDark).toBe(false);
+    expect(active.themeId).toBe('lavender');
   });
 
-  it('should dispatch stackup-theme-change custom event on toggle', () => {
+  it('should dispatch stackup-theme-change custom event with light mode', () => {
     let receivedEvent: any = null;
     const listener = (e: any) => {
       receivedEvent = e.detail;
@@ -137,33 +132,27 @@ describe('Theme Toggle & Mode Switching', () => {
     expect(receivedEvent.themeId).toBe('lavender');
   });
 
-  it('should support applyTheme for legacy and multi-palette switching', () => {
+  it('should enforce light mode via applyTheme', () => {
     applyTheme('obsidian');
-    expect(docElement.getAttribute('data-theme')).toBe('obsidian');
-    expect(docElement.classList.contains('dark')).toBe(true);
-    expect(mockStorage['stackup-theme']).toBe('obsidian');
+    expect(docElement.getAttribute('data-theme')).toBe('lavender');
+    expect(docElement.classList.contains('light')).toBe(true);
+    expect(docElement.classList.contains('dark')).toBe(false);
+    expect(mockStorage['stackup-theme']).toBe('lavender');
 
     const active = getActiveTheme();
-    expect(active.isDark).toBe(true);
-    expect(active.themeId).toBe('obsidian');
+    expect(active.isDark).toBe(false);
+    expect(active.themeId).toBe('lavender');
   });
 
-  it('should include the official brand colors in the curated theme palettes', () => {
-    const cosmic = THEMES.find((t) => t.id === 'cosmic');
+  it('should include the strict 5-color light palette', () => {
     const lavender = THEMES.find((t) => t.id === 'lavender');
-    const obsidian = THEMES.find((t) => t.id === 'obsidian');
-
-    expect(cosmic).toBeDefined();
     expect(lavender).toBeDefined();
-    expect(obsidian).toBeDefined();
 
     // Strict 5-Color Palette Check: #6B8CCE, #ABAFCF, #F8F6F2, #2A044A, #30613F
-    expect(cosmic?.palette).toEqual(['#2A044A', '#ABAFCF', '#6B8CCE', '#30613F', '#F8F6F2']);
     expect(lavender?.palette).toEqual(['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#30613F']);
-    expect(obsidian?.palette).toEqual(['#30613F', '#2A044A', '#6B8CCE', '#ABAFCF', '#F8F6F2']);
   });
 
-  it('should verify WCAG 2.2 AA / AAA contrast ratios for official brand pairs', () => {
+  it('should verify WCAG 2.2 AA / AAA contrast ratios for the 5-color light palette', () => {
     function getLuminance(hex: string): number {
       const rgb = [
         parseInt(hex.slice(1, 3), 16) / 255,
@@ -183,24 +172,13 @@ describe('Theme Toggle & Mode Switching', () => {
       return (brightest + 0.05) / (darkest + 0.05);
     }
 
-    // 1. Electric Indigo on White (Buttons / CTAs)
-    const indigoOnWhite = getContrastRatio('#0D08CB', '#FFFFFF');
-    expect(indigoOnWhite).toBeGreaterThanOrEqual(7.0); // Passes AAA (> 11:1)
+    // 1. Deep Violet (#2A044A) on Warm Ivory (#F8F6F2)
+    expect(getContrastRatio('#2A044A', '#F8F6F2')).toBeGreaterThanOrEqual(7.0);
 
-    // 2. Deep Teal on White (Brand headings / accents)
-    const tealOnWhite = getContrastRatio('#044E62', '#FFFFFF');
-    expect(tealOnWhite).toBeGreaterThanOrEqual(7.0); // Passes AAA (> 9.5:1)
+    // 2. Deep Violet (#2A044A) on Periwinkle (#ABAFCF)
+    expect(getContrastRatio('#2A044A', '#ABAFCF')).toBeGreaterThanOrEqual(7.0);
 
-    // 3. Warm Brown on White (Primary text in light theme)
-    const brownOnWhite = getContrastRatio('#4A3932', '#FFFFFF');
-    expect(brownOnWhite).toBeGreaterThanOrEqual(7.0); // Passes AAA (> 11:1)
-
-    // 4. Warm Brown on Soft Lavender (Text on light lavender panels)
-    const brownOnLavender = getContrastRatio('#4A3932', '#E9DEFA');
-    expect(brownOnLavender).toBeGreaterThanOrEqual(4.5); // Passes AA (> 9:1)
-
-    // 5. Warm Brown on Soft Pink (Text on pink badges)
-    const brownOnPink = getContrastRatio('#4A3932', '#FACAE7');
-    expect(brownOnPink).toBeGreaterThanOrEqual(4.5); // Passes AA (> 8:1)
+    // 3. Warm Ivory (#F8F6F2) on Deep Forest (#30613F) (AA > 4.5:1)
+    expect(getContrastRatio('#F8F6F2', '#30613F')).toBeGreaterThanOrEqual(4.5);
   });
 });

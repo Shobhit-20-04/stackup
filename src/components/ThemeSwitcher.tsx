@@ -15,47 +15,29 @@ export interface ThemeOption {
 
 export const THEMES: ThemeOption[] = [
   {
-    id: 'cosmic',
-    name: 'StackUp Violet',
-    tagline: 'Deep Violet, Periwinkle, Forest & Ivory (Default)',
-    isDark: true,
-    palette: ['#2A044A', '#ABAFCF', '#6B8CCE', '#30613F', '#F8F6F2'],
-  },
-  {
     id: 'lavender',
     name: 'StackUp Ivory',
     tagline: 'Warm Ivory, Periwinkle, Violet & Forest',
     isDark: false,
     palette: ['#F8F6F2', '#ABAFCF', '#2A044A', '#6B8CCE', '#30613F'],
   },
-  {
-    id: 'obsidian',
-    name: 'StackUp Forest',
-    tagline: 'Deep Forest, Violet, Periwinkle & Ivory',
-    isDark: true,
-    palette: ['#30613F', '#2A044A', '#6B8CCE', '#ABAFCF', '#F8F6F2'],
-  },
 ];
 
-export function applyTheme(themeId: ThemeId) {
+export function applyTheme(_themeId: ThemeId) {
+  void _themeId;
   const root = document.documentElement;
-  root.setAttribute('data-theme', themeId);
-  if (themeId === 'lavender') {
-    root.classList.remove('dark');
-    root.classList.add('light');
-  } else {
-    root.classList.remove('light');
-    root.classList.add('dark');
-  }
+  root.setAttribute('data-theme', 'lavender');
+  root.classList.remove('dark');
+  root.classList.add('light');
   try {
-    localStorage.setItem('stackup-theme', themeId);
+    localStorage.setItem('stackup-theme', 'lavender');
   } catch {
     // ignore
   }
   if (typeof window !== 'undefined') {
     window.dispatchEvent(
       new CustomEvent('stackup-theme-change', {
-        detail: { themeId, isDark: themeId !== 'lavender' },
+        detail: { themeId: 'lavender', isDark: false },
       })
     );
   }

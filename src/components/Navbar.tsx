@@ -22,7 +22,6 @@ import {
   Flame,
   Target
 } from 'lucide-react';
-import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -388,10 +387,8 @@ export default function Navbar() {
             </div>
           </nav>
 
-          {/* Right Action: User Profile / Auth Action / Theme Toggle */}
+          {/* Right Action: User Profile / Auth Action */}
           <div className="flex items-center space-x-2 sm:space-x-3">
-            <ThemeToggle />
-
             <div className="hidden sm:flex items-center space-x-2">
               {!loading && user ? (
                 <div className="flex items-center space-x-2">
@@ -595,11 +592,6 @@ export default function Navbar() {
 
           {/* Section 4: Settings & Account */}
           <div className="pt-3 border-t border-[var(--border-subtle)] space-y-2">
-            <div className="px-3 flex items-center justify-between py-1">
-              <span className="text-xs font-semibold text-[var(--foreground-muted)]">Theme Appearance</span>
-              <ThemeToggle showLabel />
-            </div>
-
             {user ? (
               <div className="space-y-1 pt-1">
                 <Link

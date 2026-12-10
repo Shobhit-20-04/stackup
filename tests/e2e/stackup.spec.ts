@@ -10,15 +10,7 @@ test.describe('StackUp Browser E2E Suite', () => {
 
     const html = page.locator('html');
     const initialTheme = await html.getAttribute('data-theme');
-    expect(['cosmic', 'lavender', 'obsidian']).toContain(initialTheme);
-
-    // Toggle theme via footer button
-    const themeBtn = page.getByRole('button', { name: /switch to|light|dark/i }).first();
-    if (await themeBtn.isVisible()) {
-      await themeBtn.click();
-      const updatedTheme = await html.getAttribute('data-theme');
-      expect(updatedTheme).not.toBe(initialTheme);
-    }
+    expect(initialTheme).toBe('lavender');
 
     expect(errors).toEqual([]);
   });

@@ -53,11 +53,11 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      data-theme="cosmic"
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased dark`}
+      data-theme="lavender"
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased light`}
     >
       <head>
-        <meta name="color-scheme" content="light dark" />
+        <meta name="color-scheme" content="light" />
         <link rel="preconnect" href="https://cdn.jsdelivr.net" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://cdn.jsdelivr.net" />
         <link rel="dns-prefetch" href="https://ce.judge0.com" />
@@ -66,16 +66,10 @@ export default function RootLayout({
             __html: `
               (function() {
                 try {
-                  var raw = localStorage.getItem('stackup-theme');
-                  var saved = (raw === 'cosmic' || raw === 'lavender' || raw === 'obsidian') ? raw : 'cosmic';
-                  document.documentElement.setAttribute('data-theme', saved);
-                  if (saved === 'lavender') {
-                    document.documentElement.classList.remove('dark');
-                    document.documentElement.classList.add('light');
-                  } else {
-                    document.documentElement.classList.remove('light');
-                    document.documentElement.classList.add('dark');
-                  }
+                  document.documentElement.setAttribute('data-theme', 'lavender');
+                  document.documentElement.classList.remove('dark');
+                  document.documentElement.classList.add('light');
+                  localStorage.setItem('stackup-theme', 'lavender');
                 } catch (e) {}
               })();
             `,

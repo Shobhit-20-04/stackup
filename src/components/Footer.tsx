@@ -3,7 +3,6 @@
 import React from 'react';
 import Link from 'next/link';
 import { Layers, Code2, BookOpen, Cpu, FileCheck2 } from 'lucide-react';
-import ThemeToggle from '@/components/ThemeToggle';
 
 export default function Footer() {
   return (
@@ -115,11 +114,6 @@ export default function Footer() {
         <div className="mt-8 pt-6 border-t border-[var(--border-subtle)]/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--foreground-muted)]">
           <div className="flex items-center space-x-3">
             <span suppressHydrationWarning>&copy; {new Date().getFullYear()} StackUp.</span>
-            <span className="text-[var(--border-subtle)]">|</span>
-            <div className="flex items-center space-x-2">
-              <span className="text-[11px] text-[var(--foreground-muted)]">Theme:</span>
-              <ThemeToggle variant="button" showLabel />
-            </div>
           </div>
           <div className="flex items-center space-x-5">
             <Link href="/resume-checker" className="hover:text-[var(--brand-primary)] transition-colors">
