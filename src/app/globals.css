@@ -130,7 +130,7 @@ html.dark:not([data-theme="lavender"]):not([data-theme="obsidian"]),
 
 /* Palette 2: Lavender Light (StackUp Daylight · Warm Canvas #F5F2EB · Deep Teal #103F45 · Indigo Action #4F46E5) */
 html[data-theme="lavender"],
-html.light {
+html.light:not([data-theme="cosmic"]):not([data-theme="obsidian"]) {
   --background: #F5F2EB;
   --foreground: #242C2A;
   --foreground-muted: #555D59;

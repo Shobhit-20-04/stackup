@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useSyncExternalStore } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { Sun, Moon } from 'lucide-react';
 
 const emptySubscribe = () => () => {};
@@ -19,14 +19,33 @@ export function getActiveTheme(): { isDark: boolean; themeId: string } {
   }
   const root = document.documentElement;
   const themeAttr = root.getAttribute('data-theme') || '';
-  const hasDarkClass = root.classList.contains('dark');
+  if (themeAttr === 'lavender') {
+    return { isDark: false, themeId: 'lavender' };
+  }
+  if (themeAttr === 'cosmic' || themeAttr === 'obsidian') {
+    return { isDark: true, themeId: themeAttr };
+  }
+
   const hasLightClass = root.classList.contains('light');
+  const hasDarkClass = root.classList.contains('dark');
+  const isDark = !hasLightClass || hasDarkClass;
+  return { isDark, themeId: isDark ? 'cosmic' : 'lavender' };
+}
 
-  const isLight = themeAttr === 'lavender' || hasLightClass;
-  const isDark = !isLight || hasDarkClass || themeAttr === 'cosmic' || themeAttr === 'obsidian';
-
-  const themeId = isLight ? 'lavender' : (themeAttr || 'cosmic');
-  return { isDark, themeId };
+function subscribeToTheme(callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
+  window.addEventListener('stackup-theme-change', callback);
+  window.addEventListener('storage', callback);
+  const observer = new MutationObserver(callback);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['class', 'data-theme'],
+  });
+  return () => {
+    window.removeEventListener('stackup-theme-change', callback);
+    window.removeEventListener('storage', callback);
+    observer.disconnect();
+  };
 }
 
 export function setThemeMode(mode: ThemeMode) {
@@ -66,33 +85,13 @@ export default function ThemeToggle({
   showLabel = false,
 }: ThemeToggleProps) {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    return getActiveTheme().isDark;
-  });
-
-  const syncState = useCallback(() => {
-    const current = getActiveTheme();
-    setIsDark(current.isDark);
-  }, []);
+  const isDark = useSyncExternalStore(
+    subscribeToTheme,
+    () => getActiveTheme().isDark,
+    () => true
+  );
 
   useEffect(() => {
-
-    const handleThemeChange = (e: Event) => {
-      const customEvent = e as CustomEvent<{ isDark?: boolean; mode?: ThemeMode }>;
-      if (customEvent.detail && typeof customEvent.detail.isDark === 'boolean') {
-        setIsDark(customEvent.detail.isDark);
-      } else {
-        syncState();
-      }
-    };
-
-    const handleStorage = (e: StorageEvent) => {
-      if (e.key === 'stackup-theme') {
-        setIsDark(e.newValue !== 'lavender');
-      }
-    };
-
     // Keyboard shortcut: Shift + D to toggle dark/light theme anywhere on the page
     const handleKeyDown = (e: KeyboardEvent) => {
       const activeEl = document.activeElement;
@@ -106,35 +105,18 @@ export default function ThemeToggle({
       if (e.shiftKey && (e.key === 'D' || e.key === 'd')) {
         e.preventDefault();
         const nextMode: ThemeMode = isDark ? 'light' : 'dark';
-        setIsDark(nextMode === 'dark');
         setThemeMode(nextMode);
       }
     };
 
-    window.addEventListener('stackup-theme-change', handleThemeChange);
-    window.addEventListener('storage', handleStorage);
     window.addEventListener('keydown', handleKeyDown);
-
-    // Observe external DOM attribute / class mutations on <html>
-    const observer = new MutationObserver(() => {
-      syncState();
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['class', 'data-theme'],
-    });
-
     return () => {
-      window.removeEventListener('stackup-theme-change', handleThemeChange);
-      window.removeEventListener('storage', handleStorage);
       window.removeEventListener('keydown', handleKeyDown);
-      observer.disconnect();
     };
-  }, [syncState, isDark]);
+  }, [isDark]);
 
   const toggle = () => {
     const nextMode: ThemeMode = isDark ? 'light' : 'dark';
-    setIsDark(nextMode === 'dark');
     setThemeMode(nextMode);
   };
 
